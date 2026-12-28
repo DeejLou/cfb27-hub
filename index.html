@@ -221,7 +221,7 @@
     </section>
 
     <!-- Dynasty Awards Tab -->
-    <section id="tab-awards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5" id="awardsGrid">
+    <section id="tab-awards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
       <div id="awardsContainer" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
   </main>
@@ -640,7 +640,6 @@
       showToast(`Rolled over to Season ${state.season}!`);
     }
 
-    // Tabs
     document.querySelectorAll('[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
@@ -711,7 +710,6 @@
       showToast(`Copied ${prevKey} into ${curKey}`);
     });
 
-    // Photo / Batch OCR
     function openPhotoModal(mode = 'standings') {
       ocrMode = mode;
       const confSelect = document.getElementById('photoConfSelect');
