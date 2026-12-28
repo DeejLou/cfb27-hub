@@ -1,956 +1,1167 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090d16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CFB 27 Hub" />
-  <title>CFB 27 Dynasty Broadcast Hub</title>
+  <title>CFB 27 Dynasty Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
-    body {
-      background: #090d16;
-      color: #e2e8f0;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: #090d16;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #24324d;
-      border-radius: 9999px;
-    }
-    .logo-plate {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.16),
-        0 0 10px rgba(255, 255, 255, 0.08),
-        0 2px 6px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .logo-plate::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
-      pointer-events: none;
-    }
-    @media (max-width: 640px) {
-      .rec-input {
-        width: 3.1rem !important;
-        padding-top: 0.35rem !important;
-        padding-bottom: 0.35rem !important;
-        font-size: 0.78rem !important;
-      }
-      .nav-tab {
-        padding-left: 0.75rem !important;
-        padding-right: 0.75rem !important;
-      }
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="min-h-screen bg-[#090d16] text-slate-100 antialiased">
-  <!-- Top Broadcast Header -->
-  <header class="sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur border-b border-slate-800/90">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center font-black text-slate-950 text-sm shadow">
-          27
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <div id="app" class="max-w-7xl mx-auto px-4 py-5 sm:px-6">
+    <!-- Top Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            CFB 27
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Dynasty Hub</h1>
+          <span id="teamCountBadge" class="text-xs font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full tabular-nums">
+            137 FBS Teams
+          </span>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-white">CFB 27 Dynasty Broadcast Hub</h1>
-            <span id="seasonBadge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
-              Season 1
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400">138-Team P/R Ladder • Notre Dame Independent • Batch OCR + CFP Tracker</p>
-        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Conference standings, CFP Top 25, P/R pairs, ESPN logos &amp; auto-mirroring Schedule Drawer.
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="openPhotoImportBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 cursor-pointer">
-          Upload Standings Photo
+        <button id="openScannerBtn" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+          Scan Screenshot
         </button>
-        <button id="autoSortBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer">
-          Auto-Sort: OFF
-        </button>
-        <button id="rolloverBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 cursor-pointer">
-          End Season &amp; Swap
-        </button>
-        <button id="undoSeasonBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer disabled:opacity-40" disabled>
-          Undo Swap
-        </button>
-        <button id="exportJsonBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer">
+        <button id="exportBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
           Export JSON
         </button>
-        <label class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer">
+        <label class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition cursor-pointer">
           Import JSON
-          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
         </label>
+        <button id="resetBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-800/60 transition">
+          Reset Seed
+        </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-7xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto custom-scroll">
-      <button data-tab="standings" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">
-        Conference Standings
-      </button>
-      <button data-tab="cfp" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 cursor-pointer">
-        CFP Top 25
-      </button>
-      <button data-tab="watch" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 cursor-pointer">
-        Watch &amp; Bubble Hub
-      </button>
-      <button data-tab="awards" class="nav-tab px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 cursor-pointer">
-        Dynasty Awards
-      </button>
-    </div>
-  </header>
-
-  <!-- Live Ticker -->
-  <div class="bg-[#0e1526] border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-3 text-xs overflow-x-auto custom-scroll">
-      <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-black tracking-wide shrink-0">LIVE P/R WIRE</span>
-      <div id="tickerText" class="text-slate-300 whitespace-nowrap">
-        Loading promotion/relegation storylines...
+    <!-- Navigation & Filters -->
+    <section class="mt-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 w-fit">
+        <button data-tab="standings" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">
+          Standings
+        </button>
+        <button data-tab="cfp" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white">
+          CFP Top 25
+        </button>
+        <button data-tab="pr" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white">
+          P/R Pairs
+        </button>
+        <button data-tab="all" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white">
+          All Teams
+        </button>
       </div>
-    </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="confFilter" class="bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2">
+          <option value="ALL">All Conferences</option>
+        </select>
+        <input id="searchInput" type="text" placeholder="Search team..." class="bg-slate-900 border border-slate-800 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 w-44 sm:w-56 placeholder:text-slate-500" />
+      </div>
+    </section>
+
+    <!-- Status Toast -->
+    <div id="toast" class="hidden mt-3 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-700/60"></div>
+
+    <!-- Main View -->
+    <main id="viewContainer" class="mt-5"></main>
   </div>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Standings Tab -->
-    <section id="tab-standings" class="space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#0f172a] border border-slate-800 rounded-2xl p-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="pairFilter" class="bg-[#090d16] border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-slate-100">
-            <option value="ALL">All 5 P/R Conference Pairs</option>
-            <option value="SEC / Sun Belt">SEC ↔ Sun Belt</option>
-            <option value="Big Ten / MAC">Big Ten ↔ MAC</option>
-            <option value="ACC / AAC">ACC ↔ AAC</option>
-            <option value="Big 12 / Mountain West">Big 12 ↔ Mountain West</option>
-            <option value="Pac-12 / C-USA">Pac-12 ↔ C-USA</option>
+  <!-- Schedule Drawer -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex justify-end">
+    <aside id="drawerPanel" class="w-full max-w-xl bg-slate-950 border-l border-slate-800 h-full overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-800">
+        <div id="drawerHeader" class="flex items-center gap-3"></div>
+        <button id="closeDrawerBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">
+          Close
+        </button>
+      </div>
+
+      <!-- Quick Entry -->
+      <div class="mt-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-3">Quick Log Game</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <select id="gameWeek" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100">
+            <option value="W1">Week 1</option>
+            <option value="W2">Week 2</option>
+            <option value="W3">Week 3</option>
+            <option value="W4">Week 4</option>
+            <option value="W5">Week 5</option>
+            <option value="W6">Week 6</option>
+            <option value="W7">Week 7</option>
+            <option value="W8">Week 8</option>
+            <option value="W9">Week 9</option>
+            <option value="W10">Week 10</option>
+            <option value="W11">Week 11</option>
+            <option value="W12">Week 12</option>
+            <option value="CCG">CCG / Bowl</option>
           </select>
-          <input id="teamSearch" type="text" placeholder="Search team or conference..." class="bg-[#090d16] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 w-56" />
-        </div>
-        <div class="flex items-center gap-3 text-[11px] text-slate-400">
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Promo Zone (#1–#2 G5)</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Drop Zone (Bottom 2 P5)</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Yo-Yo Shield</span>
-        </div>
-      </div>
-
-      <div id="standingsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
-
-      <!-- Independent / Notre Dame Card -->
-      <div class="bg-[#0f172a] border border-amber-500/30 rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-black uppercase tracking-wider text-amber-300">Independent / Exempt</h2>
-          <span class="text-[11px] text-slate-400">Locked out of P/R swaps</span>
-        </div>
-        <div id="independentRow" class="flex flex-wrap items-center gap-3"></div>
-      </div>
-    </section>
-
-    <!-- CFP Top 25 Tab -->
-    <section id="tab-cfp" class="hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#0f172a] border border-slate-800 rounded-2xl p-4">
-        <div>
-          <h2 class="text-base font-black text-white">CFP Selection Committee Top 25</h2>
-          <p class="text-xs text-slate-400">Weekly rankings sync badges directly into the conference standings tables.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="cfpWeekSelect" class="bg-[#090d16] border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-slate-100"></select>
-          <button id="openCfpPhotoBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 cursor-pointer">
-            Upload CFP Photo
-          </button>
-          <button id="cfpCopyPrevBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer">
-            Copy Prev Week
-          </button>
-        </div>
-      </div>
-      <div class="bg-[#0f172a] border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-[#111827] text-slate-400 uppercase text-[10px] tracking-wider">
-              <tr>
-                <th class="py-3 px-4">Rank</th>
-                <th class="py-3 px-4">Team</th>
-                <th class="py-3 px-4">Conf</th>
-                <th class="py-3 px-4">Record</th>
-                <th class="py-3 px-4">Δ</th>
-                <th class="py-3 px-4">Notes</th>
-              </tr>
-            </thead>
-            <tbody id="cfpTableBody" class="divide-y divide-slate-800/80"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Watch & Bubble Hub Tab -->
-    <section id="tab-watch" class="hidden grid grid-cols-1 md:grid-cols-3 gap-5">
-      <div class="bg-[#0f172a] border border-emerald-500/30 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-black text-emerald-300 uppercase tracking-wider">Promotion Leaders</h3>
-        <div id="watchPromo" class="space-y-2 text-xs"></div>
-      </div>
-      <div class="bg-[#0f172a] border border-rose-500/30 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-black text-rose-300 uppercase tracking-wider">Blue Bloods in Danger</h3>
-        <div id="watchDanger" class="space-y-2 text-xs"></div>
-      </div>
-      <div class="bg-[#0f172a] border border-sky-500/30 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-black text-sky-300 uppercase tracking-wider">Yo-Yo Club Shielded</h3>
-        <div id="watchYoyo" class="space-y-2 text-xs"></div>
-      </div>
-    </section>
-
-    <!-- Dynasty Awards Tab -->
-    <section id="tab-awards" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
-      <div id="awardsContainer" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5"></div>
-    </section>
-  </main>
-
-  <!-- Photo / Batch OCR Modal -->
-  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scroll p-5 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-black text-white">Standings Screenshot Importer</h3>
-          <p id="photoModalDesc" class="text-xs text-slate-400">Upload multiple conference screenshots at once. Batch OCR auto-detects conferences, sharpens text, and matches W-L records.</p>
-        </div>
-        <button id="closePhotoModalBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Fallback Conference</label>
-          <select id="photoConfSelect" class="w-full bg-[#090d16] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100"></select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Record Scope</label>
-          <select id="photoRecordScope" class="w-full bg-[#090d16] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100">
-            <option value="overall">Overall W-L</option>
-            <option value="conf">Conference W-L</option>
+          <select id="gameVenue" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100">
+            <option value="vs">vs (Home)</option>
+            <option value="@">@ (Away)</option>
+            <option value="N">N (Neutral)</option>
           </select>
+          <input id="gameOpponent" list="teamDatalist" placeholder="Opponent" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100 col-span-2 sm:col-span-2" />
+          <datalist id="teamDatalist"></datalist>
         </div>
-        <div class="flex items-end">
-          <label class="w-full text-center px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer">
-            Add Image(s)
-            <input id="photoFileInput" type="file" accept="image/*" multiple class="hidden" />
+        <div class="mt-2 flex flex-col sm:flex-row gap-2">
+          <input id="gameResult" type="text" placeholder="Result (e.g., W 35-14)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100 flex-1" />
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 px-2">
+            <input id="mirrorToggle" type="checkbox" checked class="rounded accent-amber-500" />
+            Auto-mirror to opponent
           </label>
+          <button id="saveGameBtn" class="px-4 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">
+            Save Slot
+          </button>
         </div>
       </div>
 
-      <div id="photoGallery" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-      <div id="ocrPreviewWrap" class="hidden space-y-2">
-        <div class="text-xs font-bold text-slate-300">Matched Lines Preview</div>
-        <div id="ocrPreviewList" class="max-h-56 overflow-y-auto custom-scroll space-y-1.5 text-xs"></div>
+      <!-- 1-Line Paste Box -->
+      <div class="mt-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">1-Line Paste</h3>
+        <div class="flex gap-2">
+          <input id="pasteLineInput" type="text" placeholder="e.g., W8 vs Auburn W 35-14" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 flex-1" />
+          <button id="pasteLineBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600">
+            Parse
+          </button>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
-        <span id="ocrStatusText" class="text-xs text-slate-400">Ready</span>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="clearPhotosBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">Clear All</button>
-          <button id="runOcrBtn" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 cursor-pointer disabled:opacity-40" disabled>Scan All Photos (OCR)</button>
-          <button id="applyOcrBtn" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer disabled:opacity-40" disabled>Apply Matched Records</button>
+      <!-- Schedule Table -->
+      <div class="mt-5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Logged Schedule Slots</h3>
+        <div id="drawerScheduleList" class="space-y-1.5"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Screenshot OCR Scanner Modal -->
+  <div id="scannerModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <h2 class="text-lg font-black text-white">Standings Screenshot OCR Scanner</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Optimized for CFB 27 Conference Standings shots. Crops, boosts contrast, matches roster names, and lets you verify before applying.
+          </p>
+        </div>
+        <button id="closeScannerBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">
+          Close
+        </button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <div class="space-y-3">
+          <label class="block border-2 border-dashed border-slate-700 hover:border-amber-500/70 rounded-xl p-4 text-center cursor-pointer bg-slate-900/50 transition">
+            <span class="block text-xs font-extrabold text-amber-300">Upload Standings Screenshot(s)</span>
+            <span class="block text-[11px] text-slate-400 mt-1">PNG / JPG — supports multiple shots</span>
+            <input id="scannerFileInput" type="file" accept="image/*" multiple class="hidden" />
+          </label>
+
+          <div class="flex items-center gap-2">
+            <button id="runOcrBtn" disabled class="flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+              Run OCR Scan
+            </button>
+            <button id="applyOcrBtn" disabled class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 transition">
+              Apply Matched
+            </button>
+          </div>
+
+          <div id="ocrProgressBox" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-[11px] font-semibold text-slate-300 mb-1">
+              <span id="ocrStatusText">Preparing...</span>
+              <span id="ocrPctText" class="tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="ocrBar" class="h-full bg-amber-400 transition-all" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Preprocessed Table Preview</div>
+          <canvas id="ocrCanvas" class="w-full rounded-lg border border-slate-800 bg-black max-h-56 object-contain"></canvas>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Detected Rows (Review &amp; Edit)</h3>
+          <div class="flex items-center gap-2">
+            <button id="ocrSelectAllBtn" type="button" class="text-[11px] font-bold text-amber-300 hover:text-amber-200">Select All</button>
+            <span class="text-slate-600">·</span>
+            <button id="ocrSelectNoneBtn" type="button" class="text-[11px] font-bold text-slate-400 hover:text-slate-200">None</button>
+            <span id="ocrMatchSummary" class="text-[11px] text-slate-400 tabular-nums ml-1">0 matches</span>
+          </div>
+        </div>
+        <div id="ocrResultsList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+          <div class="text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl p-4 text-center">
+            Upload a screenshot and click <strong>Run OCR Scan</strong> to parse rows.
+          </div>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-400/50 text-xs font-bold text-amber-200 shadow-xl"></div>
 
   <script>
-    const STORAGE_KEY = 'cfb27_dynasty_hub_v1';
-    const CFP_WEEKS = ['WK 1', 'WK 4', 'WK 7', 'WK 10', 'WK 13', 'Final CFP'];
+    const STORAGE_KEY = 'cfb27_dynasty_hub_v3_137fbs';
 
-    const CONFERENCE_PAIRS = [
-      { pair: 'SEC / Sun Belt', p5: 'SEC', g5: 'Sun Belt', count: 2 },
-      { pair: 'Big Ten / MAC', p5: 'Big Ten', g5: 'MAC', count: 2 },
-      { pair: 'ACC / AAC', p5: 'ACC', g5: 'AAC', count: 2 },
-      { pair: 'Big 12 / Mountain West', p5: 'Big 12', g5: 'Mountain West', count: 2 },
-      { pair: 'Pac-12 / C-USA', p5: 'Pac-12', g5: 'C-USA', count: 2 }
-    ];
-
-    const RAW_CONFERENCES = {
-      'SEC': ['Georgia', 'Texas', 'Alabama', 'LSU', 'Ole Miss', 'Tennessee', 'Missouri', 'Texas A&M', 'Oklahoma', 'Florida', 'Auburn', 'South Carolina', 'Arkansas', 'Kentucky', 'Mississippi State', 'Vanderbilt'],
-      'Sun Belt': ['James Madison', 'Appalachian State', 'Troy', 'South Alabama', 'Coastal Carolina', 'Marshall', 'Georgia Southern', 'Texas State', 'Louisiana', 'Arkansas State', 'Old Dominion', 'Southern Miss', 'UL Monroe', 'Georgia State'],
-      'Big Ten': ['Ohio State', 'Oregon', 'Penn State', 'Michigan', 'USC', 'Indiana', 'Nebraska', 'Iowa', 'Washington', 'Wisconsin', 'UCLA', 'Minnesota', 'Rutgers', 'Illinois', 'Maryland', 'Michigan State', 'Northwestern', 'Purdue'],
-      'MAC': ['Miami (OH)', 'Toledo', 'Ohio', 'Northern Illinois', 'Bowling Green', 'Buffalo', 'Western Michigan', 'Central Michigan', 'Ball State', 'Eastern Michigan', 'Akron', 'Kent State'],
-      'ACC': ['Florida State', 'Clemson', 'Miami', 'Louisville', 'SMU', 'NC State', 'Virginia Tech', 'North Carolina', 'Duke', 'Georgia Tech', 'Pittsburgh', 'Syracuse', 'California', 'Stanford', 'Boston College', 'Wake Forest'],
-      'AAC': ['Memphis', 'Tulane', 'USF', 'UTSA', 'Navy', 'Army', 'East Carolina', 'North Texas', 'Rice', 'UAB', 'Florida Atlantic', 'Temple', 'Charlotte', 'Tulsa'],
-      'Big 12': ['Kansas State', 'Utah', 'Oklahoma State', 'Arizona', 'Iowa State', 'Texas Tech', 'TCU', 'Colorado', 'Kansas', 'BYU', 'UCF', 'Baylor', 'Cincinnati', 'Houston', 'West Virginia', 'Arizona State'],
-      'Mountain West': ['Boise State', 'UNLV', 'Fresno State', 'Air Force', 'Colorado State', 'Wyoming', 'San Jose State', 'Utah State', 'Nevada', 'New Mexico', 'Hawaii', 'San Diego State'],
-      'Pac-12': ['Oregon State', 'Washington State'],
-      'C-USA': ['Liberty', 'Western Kentucky', 'Jacksonville State', 'Sam Houston', 'Middle Tennessee', 'Louisiana Tech', 'FIU', 'UTEP', 'New Mexico State', 'Kennesaw State'],
-      'Independent': ['Notre Dame']
+    // ESPN NCAA team IDs (Delaware State intentionally excluded)
+    const ESPN_IDS = {
+      'Miami': 2390, 'Wake Forest': 154, 'Louisville': 97, 'Boston College': 103, 'Syracuse': 183,
+      'Virginia': 258, 'Duke': 150, 'North Carolina': 153, 'Pittsburgh': 221, 'Florida State': 52,
+      'Virginia Tech': 259, 'Clemson': 228, 'Georgia Tech': 59, 'NC State': 152,
+      'Ohio State': 194, 'Penn State': 213, 'Northwestern': 77, 'Indiana': 84, 'Michigan': 130,
+      'Nebraska': 158, 'Michigan State': 127, 'Iowa': 2294, 'Rutgers': 164, 'Illinois': 356,
+      'Minnesota': 135, 'Maryland': 120, 'Wisconsin': 275, 'Purdue': 2509,
+      'Kansas State': 2306, 'Baylor': 239, 'Oklahoma State': 197, 'Iowa State': 66, 'Oklahoma': 201,
+      'Texas Tech': 2641, 'Texas': 251, 'TCU': 2628, 'West Virginia': 277, 'Kansas': 2305,
+      'Ole Miss': 145, 'Tennessee': 2633, 'Georgia': 61, 'Kentucky': 96, 'Alabama': 333,
+      'Missouri': 142, 'Florida': 57, 'LSU': 99, 'South Carolina': 2579, 'Texas A&M': 245,
+      'Arkansas': 8, 'Vanderbilt': 238, 'Auburn': 2, 'Mississippi State': 344,
+      'USC': 30, 'Utah': 254, 'UCLA': 26, 'Arizona State': 9, 'California': 25,
+      'Oregon': 2483, 'Washington': 264, 'Oregon State': 204, 'Colorado': 38, 'Arizona': 12,
+      'Stanford': 24, 'Washington State': 265,
+      'SMU': 2567, 'USF': 58, 'UCF': 2116, 'Memphis': 235, 'Tulane': 2655,
+      'Houston': 248, 'Cincinnati': 2132, 'East Carolina': 151, 'Navy': 2426, 'Army': 349,
+      'North Texas': 249, 'Florida Atlantic': 2226, 'James Madison': 256, 'Charlotte': 2429,
+      'Kennesaw State': 338, 'UTSA': 2636, 'Appalachian State': 2026, 'Georgia Southern': 290,
+      'Texas State': 326, 'Temple': 218, 'Jacksonville State': 55, 'Liberty': 2335,
+      'Marshall': 276, 'Delaware': 48, 'Georgia State': 2247, 'Sam Houston': 2534,
+      'Old Dominion': 295, 'Rice': 242,
+      'UNLV': 2439, 'Wyoming': 2751, 'BYU': 252, 'Fresno State': 278, 'Boise State': 68,
+      'Colorado State': 36, 'New Mexico': 167, 'San Diego State': 21, 'Utah State': 328, 'Air Force': 2005,
+      'UConn': 41, 'Toledo': 2649, 'North Dakota State': 2449, 'Ball State': 2050, 'Ohio': 195,
+      'Massachusetts': 113, 'Eastern Michigan': 2199, 'Western Kentucky': 98, 'Bowling Green': 189,
+      'Central Michigan': 2117, 'Western Michigan': 2711, 'Kent State': 2309, 'Miami University': 193,
+      'Northern Illinois': 2459, 'Missouri State': 2623, 'Buffalo': 2084, 'Akron': 2006,
+      'Tulsa': 202, 'New Mexico State': 166, 'Louisiana': 309, 'Troy': 2653, 'South Alabama': 6,
+      'Middle Tennessee': 2393, 'Southern Mississippi': 2572, 'San Jose State': 23, 'UAB': 5,
+      'Coastal Carolina': 324, 'Florida International': 2229, 'Arkansas State': 2032,
+      'Hawai\'i': 62, 'UTEP': 2638, 'Nevada': 2440, 'Louisiana Tech': 2348, 'UL Monroe': 2433,
+      'Sacramento State': 16,
+      'Notre Dame': 87
     };
 
-    const BLUE_BLOODS = new Set(['Alabama', 'Ohio State', 'Georgia', 'Texas', 'Michigan', 'Oklahoma', 'USC', 'LSU', 'Florida State', 'Notre Dame']);
+    const CONF_COLORS = {
+      'ACC': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+      'Big Ten': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+      'Big 12': 'bg-red-500/20 text-red-300 border-red-500/40',
+      'SEC': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      'Pac-12': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+      'American': 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+      'CUSA': 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+      'MW': 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
+      'MAC': 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+      'Sun Belt': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      'Independents': 'bg-slate-700/60 text-slate-200 border-slate-500/40'
+    };
 
-    function liftColorIfDark(hex) {
-      const clean = String(hex || '#334155').replace('#', '');
-      const r = parseInt(clean.slice(0, 2), 16) || 51;
-      const g = parseInt(clean.slice(2, 4), 16) || 65;
-      const b = parseInt(clean.slice(4, 6), 16) || 85;
-      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      if (lum < 48) {
-        return `rgb(${Math.min(255, r + 95)}, ${Math.min(255, g + 95)}, ${Math.min(255, b + 95)})`;
-      }
-      return `#${clean}`;
+    const CONF_BARS = {
+      'ACC': 'from-orange-500 to-amber-400',
+      'Big Ten': 'from-sky-500 to-blue-400',
+      'Big 12': 'from-red-500 to-rose-400',
+      'SEC': 'from-amber-400 to-yellow-300',
+      'Pac-12': 'from-purple-500 to-violet-400',
+      'American': 'from-indigo-500 to-blue-400',
+      'CUSA': 'from-teal-400 to-cyan-300',
+      'MW': 'from-fuchsia-500 to-pink-400',
+      'MAC': 'from-cyan-400 to-sky-300',
+      'Sun Belt': 'from-emerald-400 to-teal-300',
+      'Independents': 'from-slate-400 to-slate-300'
+    };
+
+    const PR_PAIRS = [
+      ['SEC', 'Sun Belt'],
+      ['Big Ten', 'MAC'],
+      ['ACC', 'American'],
+      ['Big 12', 'CUSA'],
+      ['Pac-12', 'MW']
+    ];
+
+    const SEED_TEAMS = [
+      // ACC
+      ['Miami', 'ACC', '7-0', '8-0', 3], ['Wake Forest', 'ACC', '5-1', '6-2', null],
+      ['Louisville', 'ACC', '4-1', '6-2', 10], ['Boston College', 'ACC', '4-2', '6-3', null],
+      ['Syracuse', 'ACC', '3-2', '5-3', null], ['Virginia', 'ACC', '3-2', '6-2', 17],
+      ['Duke', 'ACC', '3-3', '5-4', null], ['North Carolina', 'ACC', '2-3', '3-5', null],
+      ['Pittsburgh', 'ACC', '2-3', '4-4', null], ['Florida State', 'ACC', '2-4', '3-6', null],
+      ['Virginia Tech', 'ACC', '2-4', '4-4', null], ['Clemson', 'ACC', '1-4', '3-5', null],
+      ['Georgia Tech', 'ACC', '1-5', '2-7', null], ['NC State', 'ACC', '0-5', '3-5', null],
+      // Big Ten
+      ['Ohio State', 'Big Ten', '6-0', '8-0', 2], ['Penn State', 'Big Ten', '4-1', '7-1', 7],
+      ['Northwestern', 'Big Ten', '4-1', '7-1', 12], ['Indiana', 'Big Ten', '4-2', '6-3', 13],
+      ['Michigan', 'Big Ten', '4-2', '5-4', null], ['Nebraska', 'Big Ten', '4-2', '7-2', 23],
+      ['Michigan State', 'Big Ten', '5-3', '7-3', null], ['Iowa', 'Big Ten', '3-3', '6-3', 22],
+      ['Rutgers', 'Big Ten', '3-4', '4-5', null], ['Illinois', 'Big Ten', '2-4', '4-5', null],
+      ['Minnesota', 'Big Ten', '2-5', '4-5', null], ['Maryland', 'Big Ten', '1-5', '3-6', null],
+      ['Wisconsin', 'Big Ten', '0-5', '2-6', null], ['Purdue', 'Big Ten', '0-5', '2-6', null],
+      // Big 12
+      ['Kansas State', 'Big 12', '5-0', '8-1', 9], ['Baylor', 'Big 12', '4-1', '6-3', null],
+      ['Oklahoma State', 'Big 12', '3-2', '5-4', null], ['Iowa State', 'Big 12', '3-2', '4-4', null],
+      ['Oklahoma', 'Big 12', '3-3', '6-3', 20], ['Texas Tech', 'Big 12', '2-2', '6-2', 14],
+      ['Texas', 'Big 12', '3-4', '4-5', null], ['TCU', 'Big 12', '2-3', '4-4', null],
+      ['West Virginia', 'Big 12', '1-4', '3-5', null], ['Kansas', 'Big 12', '0-5', '1-8', null],
+      // SEC
+      ['Ole Miss', 'SEC', '6-0', '8-0', 1], ['Tennessee', 'SEC', '5-1', '8-1', 5],
+      ['Georgia', 'SEC', '6-2', '7-2', 15], ['Kentucky', 'SEC', '4-2', '6-2', 18],
+      ['Alabama', 'SEC', '3-2', '6-2', 11], ['Missouri', 'SEC', '4-3', '6-3', null],
+      ['Florida', 'SEC', '3-3', '4-4', null], ['LSU', 'SEC', '3-3', '6-3', 24],
+      ['South Carolina', 'SEC', '3-5', '4-5', null], ['Texas A&M', 'SEC', '2-4', '2-6', null],
+      ['Arkansas', 'SEC', '2-5', '4-5', null], ['Vanderbilt', 'SEC', '1-4', '3-5', null],
+      ['Auburn', 'SEC', '1-5', '3-5', null], ['Mississippi State', 'SEC', '1-5', '3-5', null],
+      // Pac-12
+      ['USC', 'Pac-12', '7-0', '8-1', 4], ['Utah', 'Pac-12', '5-1', '8-1', 6],
+      ['UCLA', 'Pac-12', '5-2', '7-2', 21], ['Arizona State', 'Pac-12', '3-2', '5-3', null],
+      ['California', 'Pac-12', '4-3', '5-3', null], ['Oregon', 'Pac-12', '4-3', '6-3', 19],
+      ['Washington', 'Pac-12', '3-3', '4-5', null], ['Oregon State', 'Pac-12', '2-4', '2-6', null],
+      ['Colorado', 'Pac-12', '2-4', '4-5', null], ['Arizona', 'Pac-12', '2-5', '3-6', null],
+      ['Stanford', 'Pac-12', '1-5', '2-6', null], ['Washington State', 'Pac-12', '0-6', '0-8', null],
+      // American
+      ['SMU', 'American', '5-1', '7-1', 8], ['USF', 'American', '3-1', '6-2', null],
+      ['UCF', 'American', '3-1', '5-3', null], ['Memphis', 'American', '4-2', '6-2', null],
+      ['Tulane', 'American', '2-2', '3-5', null], ['Houston', 'American', '2-3', '5-3', 25],
+      ['Cincinnati', 'American', '2-3', '5-3', null], ['East Carolina', 'American', '1-3', '2-6', null],
+      ['Navy', 'American', '1-4', '2-6', null], ['Army', 'American', '1-4', '3-5', null],
+      // CUSA
+      ['North Texas', 'CUSA', '7-0', '8-1', null], ['Florida Atlantic', 'CUSA', '5-1', '6-3', null],
+      ['James Madison', 'CUSA', '5-2', '7-3', null], ['Charlotte', 'CUSA', '5-2', '7-2', null],
+      ['Kennesaw State', 'CUSA', '3-2', '5-3', null], ['UTSA', 'CUSA', '3-2', '4-4', null],
+      ['Appalachian State', 'CUSA', '4-3', '6-3', null], ['Georgia Southern', 'CUSA', '3-3', '5-4', null],
+      ['Texas State', 'CUSA', '3-3', '4-4', null], ['Temple', 'CUSA', '3-4', '4-5', null],
+      ['Jacksonville State', 'CUSA', '2-3', '5-4', null], ['Liberty', 'CUSA', '2-3', '6-3', null],
+      ['Marshall', 'CUSA', '2-3', '3-5', null], ['Delaware', 'CUSA', '2-4', '4-4', null],
+      ['Georgia State', 'CUSA', '2-4', '4-4', null], ['Sam Houston', 'CUSA', '2-4', '3-5', null],
+      ['Old Dominion', 'CUSA', '2-5', '4-5', null], ['Rice', 'CUSA', '0-7', '2-8', null],
+      // MW
+      ['UNLV', 'MW', '5-1', '5-3', null], ['Wyoming', 'MW', '4-2', '7-2', null],
+      ['BYU', 'MW', '3-2', '6-3', null], ['Fresno State', 'MW', '3-2', '5-4', null],
+      ['Boise State', 'MW', '3-2', '5-4', null], ['Colorado State', 'MW', '4-3', '6-3', null],
+      ['New Mexico', 'MW', '2-2', '6-2', null], ['San Diego State', 'MW', '2-3', '4-5', null],
+      ['Utah State', 'MW', '1-4', '2-7', null], ['Air Force', 'MW', '0-6', '2-6', null],
+      // MAC
+      ['UConn', 'MAC', '6-1', '8-1', null], ['Toledo', 'MAC', '4-1', '7-2', null],
+      ['North Dakota State', 'MAC', '4-1', '6-3', null], ['Ball State', 'MAC', '3-1', '4-4', null],
+      ['Ohio', 'MAC', '3-1', '5-3', null], ['Massachusetts', 'MAC', '3-1', '5-3', null],
+      ['Eastern Michigan', 'MAC', '3-3', '5-4', null], ['Western Kentucky', 'MAC', '3-4', '3-6', null],
+      ['Bowling Green', 'MAC', '2-3', '4-5', null], ['Central Michigan', 'MAC', '2-3', '4-5', null],
+      ['Western Michigan', 'MAC', '2-3', '3-5', null], ['Kent State', 'MAC', '2-4', '3-6', null],
+      ['Miami University', 'MAC', '2-4', '3-7', null], ['Northern Illinois', 'MAC', '2-4', '3-6', null],
+      ['Missouri State', 'MAC', '2-4', '4-6', null], ['Buffalo', 'MAC', '1-3', '3-5', null],
+      ['Akron', 'MAC', '1-4', '3-6', null],
+      // Sun Belt
+      ['Tulsa', 'Sun Belt', '5-1', '8-1', null], ['New Mexico State', 'Sun Belt', '4-1', '5-4', null],
+      ['Louisiana', 'Sun Belt', '4-1', '5-3', null], ['Troy', 'Sun Belt', '4-1', '6-2', null],
+      ['South Alabama', 'Sun Belt', '3-2', '4-4', null], ['Middle Tennessee', 'Sun Belt', '4-3', '5-3', null],
+      ['Southern Mississippi', 'Sun Belt', '4-3', '5-4', null], ['San Jose State', 'Sun Belt', '4-3', '5-4', null],
+      ['UAB', 'Sun Belt', '3-3', '4-4', null], ['Coastal Carolina', 'Sun Belt', '2-2', '2-6', null],
+      ['Florida International', 'Sun Belt', '3-4', '5-4', null], ['Arkansas State', 'Sun Belt', '3-4', '4-5', null],
+      ['Hawai\'i', 'Sun Belt', '2-3', '4-5', null], ['UTEP', 'Sun Belt', '2-4', '2-7', null],
+      ['Nevada', 'Sun Belt', '2-4', '4-5', null], ['Louisiana Tech', 'Sun Belt', '2-4', '3-6', null],
+      ['UL Monroe', 'Sun Belt', '1-5', '2-6', null], ['Sacramento State', 'Sun Belt', '0-4', '0-8', null],
+      // Independents
+      ['Notre Dame', 'Independents', '0-0', '6-2', 16]
+    ];
+
+    function buildSeedState() {
+      return {
+        teams: SEED_TEAMS.map(([name, conf, confRec, ovrRec, rank]) => ({
+          name, conf, confRec, ovrRec, rank
+        })),
+        schedulesByTeam: {}
+      };
     }
-
-    function teamColor(name) {
-      let hash = 0;
-      for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-      const palette = ['#dc2626', '#2563eb', '#d97706', '#059669', '#7c3aed', '#db2777', '#0891b2', '#ea580c', '#4f46e5', '#65a30d'];
-      return liftColorIfDark(palette[Math.abs(hash) % palette.length]);
-    }
-
-    function buildInitialState() {
-      const teams = [];
-      let id = 1;
-      for (const [conf, names] of Object.entries(RAW_CONFERENCES)) {
-        const tier = conf === 'Independent' ? 'IND' : (['SEC', 'Big Ten', 'ACC', 'Big 12', 'Pac-12'].includes(conf) ? 'P5' : 'G5');
-        names.forEach((name, idx) => {
-          teams.push({
-            id: `t_${id++}`,
-            name,
-            conf,
-            tier,
-            rankOrder: idx + 1,
-            cw: 0,
-            cl: 0,
-            ow: 0,
-            ol: 0,
-            yoyo: false,
-            stars: BLUE_BLOODS.has(name) ? 5 : 3
-          });
-        });
-      }
-      const cfpPolls = {};
-      CFP_WEEKS.forEach(w => {
-        cfpPolls[w] = Array.from({ length: 25 }, (_, i) => ({
-          rank: i + 1,
-          teamId: teams[i]?.id || '',
-          prevRank: i + 1,
-          notes: ''
-        }));
-      });
-      return { season: 1, autoSort: false, teams, cfpPolls, lastSnapshot: null };
-    }
-
-    let state = loadState();
-    let uploadedPhotos = [];
-    let ocrMatches = [];
-    let cfpOcrMatches = [];
-    let ocrMode = 'standings';
-    let tesseractPromise = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return { ...buildInitialState(), ...JSON.parse(raw) };
-      } catch {}
-      return buildInitialState();
+        if (!raw) return buildSeedState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.teams) || parsed.teams.length === 0) return buildSeedState();
+        parsed.teams = parsed.teams.filter(t => t.name !== 'Delaware State');
+        return {
+          teams: parsed.teams,
+          schedulesByTeam: parsed.schedulesByTeam || {}
+        };
+      } catch (err) {
+        console.error('Failed to load state:', err);
+        return buildSeedState();
+      }
     }
+
+    let state = loadState();
+    let activeTab = 'standings';
+    let activeDrawerTeam = null;
+    let ocrFiles = [];
+    let ocrParsedRows = [];
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
+      } catch (err) {
+        showToast('Could not save to localStorage.', true);
+      }
     }
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
+      el.className = `mt-3 px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+        isError
+          ? 'bg-rose-950/80 text-rose-200 border-rose-700/60'
+          : 'bg-emerald-950/80 text-emerald-200 border-emerald-700/60'
+      }`;
       el.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function initials(name) {
       return name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
     }
 
-    function renderLogoBadge(team, size = 24) {
-      const bg = teamColor(team.name);
-      return `<span class="logo-plate" style="width:${size}px;height:${size}px;background:${bg};color:#fff;font-size:${Math.max(8, Math.round(size * 0.36))}px;font-weight:900;">${initials(team.name)}</span>`;
+    function logoBadgeHTML(name, sizeClass = 'w-7 h-7') {
+      const id = ESPN_IDS[name];
+      const fallback = `<span class="${sizeClass} rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-black text-slate-200 inline-flex items-center justify-center shrink-0">${initials(name)}</span>`;
+      if (!id) return fallback;
+      const src = `https://a.espncdn.com/i/teamlogos/ncaa/500/${id}.png`;
+      return `
+        <span class="relative ${sizeClass} inline-flex items-center justify-center shrink-0">
+          <img src="${src}" alt="${name}" loading="lazy"
+            class="${sizeClass} object-contain rounded-md bg-slate-900/70 p-0.5 border border-slate-800"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+          <span style="display:none" class="${sizeClass} rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-black text-slate-200 items-center justify-center">${initials(name)}</span>
+        </span>
+      `;
     }
 
-    function getCfpRankMap() {
-      const week = document.getElementById('cfpWeekSelect')?.value || CFP_WEEKS[0];
-      const poll = state.cfpPolls?.[week] || [];
-      const map = new Map();
-      poll.forEach(entry => {
-        if (entry.teamId) map.set(entry.teamId, entry.rank);
+    function confPill(conf) {
+      const cls = CONF_COLORS[conf] || 'bg-slate-800 text-slate-300 border-slate-700';
+      return `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${cls}">${conf}</span>`;
+    }
+
+    function parseRecordPct(rec) {
+      const [w, l] = (rec || '0-0').split('-').map(Number);
+      const total = (w || 0) + (l || 0);
+      return total ? (w || 0) / total : 0;
+    }
+
+    function filteredTeams() {
+      const conf = document.getElementById('confFilter').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      return state.teams.filter(t => {
+        if (conf !== 'ALL' && t.conf !== conf) return false;
+        if (q && !t.name.toLowerCase().includes(q) && !t.conf.toLowerCase().includes(q)) return false;
+        return true;
       });
-      return map;
     }
 
-    function sortedTeamsForConf(conf) {
-      const list = state.teams.filter(t => t.conf === conf);
-      if (!state.autoSort) return list.sort((a, b) => a.rankOrder - b.rankOrder);
-      return list.sort((a, b) => {
-        const cPctA = (a.cw + a.cl) ? a.cw / (a.cw + a.cl) : 0;
-        const cPctB = (b.cw + b.cl) ? b.cw / (b.cw + b.cl) : 0;
-        if (cPctB !== cPctA) return cPctB - cPctA;
-        const oPctA = (a.ow + a.ol) ? a.ow / (a.ow + a.ol) : 0;
-        const oPctB = (b.ow + b.ol) ? b.ow / (b.ow + b.ol) : 0;
-        if (oPctB !== oPctA) return oPctB - oPctA;
-        return a.rankOrder - b.rankOrder;
-      });
-    }
-
-    function renderStandings() {
-      const pairFilter = document.getElementById('pairFilter').value;
-      const q = document.getElementById('teamSearch').value.trim().toLowerCase();
-      const cfpMap = getCfpRankMap();
-      const grid = document.getElementById('standingsGrid');
-
-      const pairs = CONFERENCE_PAIRS.filter(p => pairFilter === 'ALL' || p.pair === pairFilter);
-      grid.innerHTML = pairs.map(p => {
-        const confs = [
-          { name: p.p5, role: 'P5' },
-          { name: p.g5, role: 'G5' }
-        ];
-        return `
-          <div class="bg-[#0f172a] border border-slate-800 rounded-2xl overflow-hidden">
-            <div class="px-4 py-3 bg-[#111827] border-b border-slate-800 flex items-center justify-between">
-              <h3 class="text-sm font-black text-white">${p.pair}</h3>
-              <span class="text-[11px] font-bold text-amber-300">${p.count} Up / ${p.count} Down</span>
+    function renderTeamRow(t, idx, showConf = false) {
+      const schedCount = (state.schedulesByTeam[t.name] || []).length;
+      return `
+        <button data-team="${t.name}" class="team-trigger w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800/90 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-5 text-xs font-bold text-slate-500 tabular-nums">${idx + 1}</span>
+            ${logoBadgeHTML(t.name, 'w-7 h-7')}
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                ${t.rank ? `<span class="text-[11px] font-extrabold text-amber-300 tabular-nums">#${t.rank}</span>` : ''}
+                <span class="font-bold text-sm text-white truncate">${t.name}</span>
+              </div>
+              ${showConf ? `<div class="mt-0.5">${confPill(t.conf)}</div>` : ''}
             </div>
-            <div class="divide-y divide-slate-800/70">
-              ${confs.map(c => {
-                const rows = sortedTeamsForConf(c.name).filter(t => !q || t.name.toLowerCase().includes(q) || t.conf.toLowerCase().includes(q));
-                return `
-                  <div class="p-3">
-                    <div class="flex items-center justify-between mb-2">
-                      <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">${c.name} <span class="text-slate-500">(${c.role})</span></span>
-                    </div>
-                    <div class="space-y-1.5">
-                      ${rows.map((team, idx) => {
-                        const isPromo = c.role === 'G5' && idx < p.count;
-                        const isDrop = c.role === 'P5' && idx >= rows.length - p.count;
-                        const cfpRank = cfpMap.get(team.id);
-                        const rowBorder = isPromo ? 'border-emerald-500/40 bg-emerald-500/5' : (isDrop ? 'border-rose-500/40 bg-rose-500/5' : 'border-slate-800/80 bg-[#0b1120]');
-                        return `
-                          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${rowBorder}">
-                            <div class="flex items-center gap-2 min-w-0">
-                              <span class="text-[11px] font-bold text-slate-500 w-5">${idx + 1}</span>
-                              ${renderLogoBadge(team, 22)}
-                              <span class="text-xs font-bold text-slate-100 truncate">${team.name}</span>
-                              ${BLUE_BLOODS.has(team.name) ? '<span class="text-[10px] text-amber-400">★</span>' : ''}
-                              ${cfpRank ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-400/20 text-amber-300">#${cfpRank}</span>` : ''}
-                              <button data-yoyo="${team.id}" class="px-1.5 py-0.5 rounded text-[10px] font-bold cursor-pointer ${team.yoyo ? 'bg-sky-500/25 text-sky-300 border border-sky-400/40' : 'bg-slate-800 text-slate-500'}">Yo-Yo</button>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0 text-[11px]">
-                              <input data-rec="${team.id}:ow" type="number" min="0" max="20" value="${team.ow}" class="rec-input w-12 bg-[#090d16] border border-slate-700 rounded px-1.5 py-1 text-center font-bold text-slate-100" title="Overall Wins" />
-                              <span class="text-slate-600">-</span>
-                              <input data-rec="${team.id}:ol" type="number" min="0" max="20" value="${team.ol}" class="rec-input w-12 bg-[#090d16] border border-slate-700 rounded px-1.5 py-1 text-center font-bold text-slate-100" title="Overall Losses" />
-                            </div>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 tabular-nums">
+            ${schedCount ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${schedCount}G</span>` : ''}
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-slate-100">${t.ovrRec}</div>
+              <div class="text-[11px] text-slate-400">CONF ${t.confRec}</div>
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderView() {
+      const container = document.getElementById('viewContainer');
+      const teams = filteredTeams();
+      document.getElementById('teamCountBadge').textContent = `${state.teams.length} FBS Teams`;
+
+      if (activeTab === 'standings') {
+        const confs = [...new Set(teams.map(t => t.conf))];
+        if (!confs.length) {
+          container.innerHTML = `<div class="p-8 text-center text-slate-400 bg-slate-900/50 rounded-2xl border border-slate-800">No teams match your filter.</div>`;
+        } else {
+          container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${
+            confs.map(conf => {
+              const list = teams
+                .filter(t => t.conf === conf)
+                .sort((a, b) => (a.rank || 999) - (b.rank || 999) || parseRecordPct(b.confRec) - parseRecordPct(a.confRec) || parseRecordPct(b.ovrRec) - parseRecordPct(a.ovrRec));
+              return `
+                <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-4">
+                  <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-black uppercase tracking-wider text-white">${conf}</h2>
+                    <span class="text-xs text-slate-400 tabular-nums">${list.length} teams</span>
                   </div>
-                `;
-              }).join('')}
+                  <div class="space-y-1.5">
+                    ${list.map((t, i) => renderTeamRow(t, i, false)).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')
+          }</div>`;
+        }
+      } else if (activeTab === 'cfp') {
+        const ranked = teams
+          .filter(t => t.rank !== null && t.rank !== undefined)
+          .sort((a, b) => a.rank - b.rank);
+        container.innerHTML = `
+          <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-4">
+            <h2 class="text-sm font-black uppercase tracking-wider text-amber-300 mb-3">CFP Top 25</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${ranked.map((t, i) => renderTeamRow(t, i, true)).join('')}
             </div>
           </div>
         `;
-      }).join('');
+      } else if (activeTab === 'pr') {
+        container.innerHTML = `
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl px-4 py-3">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span class="font-black uppercase tracking-wider text-white">P/R Tracker Legend</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/40">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span> Relegation Zone (Drop)
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Promotion Zone (Rise)
+              </span>
+            </div>
+            <span class="text-[11px] text-slate-400">Click any team to open Schedule Drawer</span>
+          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            ${PR_PAIRS.map(([topConf, botConf]) => {
+              const topList = state.teams
+                .filter(t => t.conf === topConf)
+                .sort((a, b) => parseRecordPct(a.confRec) - parseRecordPct(b.confRec) || parseRecordPct(a.ovrRec) - parseRecordPct(b.ovrRec));
+              const botList = state.teams
+                .filter(t => t.conf === botConf)
+                .sort((a, b) => parseRecordPct(b.confRec) - parseRecordPct(a.confRec) || parseRecordPct(b.ovrRec) - parseRecordPct(a.ovrRec));
+              const relCandidates = topList.slice(0, 2);
+              const proCandidates = botList.slice(0, 2);
+              const swapPreview = [0, 1].map(i => {
+                const down = relCandidates[i];
+                const up = proCandidates[i];
+                if (!down || !up) return '';
+                return `
+                  <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/90 text-xs">
+                    <button data-team="${down.name}" class="team-trigger inline-flex items-center gap-2 font-bold text-rose-200 hover:text-white">
+                      ${logoBadgeHTML(down.name, 'w-5 h-5')}
+                      <span>${down.name}</span>
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT</span>
+                    </button>
+                    <span class="text-[11px] font-black tracking-wider text-amber-300">⇄ SWAP ${i + 1}</span>
+                    <button data-team="${up.name}" class="team-trigger inline-flex items-center gap-2 font-bold text-emerald-200 hover:text-white">
+                      <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">IN</span>
+                      <span>${up.name}</span>
+                      ${logoBadgeHTML(up.name, 'w-5 h-5')}
+                    </button>
+                  </div>
+                `;
+              }).join('');
 
-      const indTeams = state.teams.filter(t => t.conf === 'Independent');
-      document.getElementById('independentRow').innerHTML = indTeams.map(t => `
-        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#0b1120] border border-amber-500/30">
-          ${renderLogoBadge(t, 26)}
-          <span class="text-xs font-black text-white">${t.name}</span>
-          <span class="text-[11px] text-slate-400">${t.ow}-${t.ol}</span>
-        </div>
-      `).join('');
+              const renderZoneCard = (team, tag, tone) => {
+                const isRel = tone === 'rel';
+                const boxCls = isRel
+                  ? 'bg-rose-950/35 border-rose-500/40 hover:bg-rose-950/55'
+                  : 'bg-emerald-950/35 border-emerald-500/40 hover:bg-emerald-950/55';
+                const badgeCls = isRel
+                  ? 'bg-rose-500/20 text-rose-200 border-rose-500/40'
+                  : 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40';
+                return `
+                  <button data-team="${team.name}" class="team-trigger w-full text-left flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition ${boxCls}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      ${logoBadgeHTML(team.name, 'w-7 h-7')}
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${badgeCls}">${tag}</span>
+                          <span class="font-bold text-sm text-white truncate">${team.name}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 tabular-nums mt-0.5">CONF ${team.confRec} · OVR ${team.ovrRec}</div>
+                      </div>
+                    </div>
+                    ${team.rank ? `<span class="text-xs font-black text-amber-300 tabular-nums shrink-0">#${team.rank}</span>` : ''}
+                  </button>
+                `;
+              };
 
-      grid.querySelectorAll('[data-yoyo]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = state.teams.find(x => x.id === btn.dataset.yoyo);
-          if (!t) return;
-          t.yoyo = !t.yoyo;
-          saveState();
-          renderAll();
-        });
-      });
+              return `
+                <div class="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden shadow-lg">
+                  <div class="h-1.5 w-full bg-gradient-to-r ${CONF_BARS[topConf] || 'from-slate-500 to-slate-400'}"></div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        ${confPill(topConf)}
+                        <span class="text-xs font-black text-amber-300">⇄</span>
+                        ${confPill(botConf)}
+                      </div>
+                      <span class="text-[11px] font-semibold text-slate-400">Projected 2-for-2</span>
+                    </div>
 
-      grid.querySelectorAll('[data-rec]').forEach(inp => {
-        inp.addEventListener('change', () => {
-          const [id, field] = inp.dataset.rec.split(':');
-          const t = state.teams.find(x => x.id === id);
-          if (!t) return;
-          t[field] = Math.max(0, Math.min(20, Number(inp.value) || 0));
-          saveState();
-          renderWatchAndAwards();
-          renderTicker();
-        });
-      });
-    }
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div class="rounded-xl bg-rose-950/20 border border-rose-900/50 p-2.5">
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="text-[11px] font-black uppercase tracking-wider text-rose-300">Relegation · ${topConf}</span>
+                          <span class="text-[10px] text-rose-400 font-bold">Bottom 2</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          ${relCandidates.map((t, i) => renderZoneCard(t, `REL #${i + 1}`, 'rel')).join('')}
+                        </div>
+                      </div>
 
-    function renderCfp() {
-      const sel = document.getElementById('cfpWeekSelect');
-      if (!sel.options.length) {
-        sel.innerHTML = CFP_WEEKS.map(w => `<option value="${w}">${w}</option>`).join('');
-      }
-      const week = sel.value || CFP_WEEKS[0];
-      const poll = state.cfpPolls[week] || [];
-      const tbody = document.getElementById('cfpTableBody');
+                      <div class="rounded-xl bg-emerald-950/20 border border-emerald-900/50 p-2.5">
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">Promotion · ${botConf}</span>
+                          <span class="text-[10px] text-emerald-400 font-bold">Top 2</span>
+                        </div>
+                        <div class="space-y-1.5">
+                          ${proCandidates.map((t, i) => renderZoneCard(t, `PRO #${i + 1}`, 'pro')).join('')}
+                        </div>
+                      </div>
+                    </div>
 
-      tbody.innerHTML = Array.from({ length: 25 }, (_, i) => {
-        const entry = poll[i] || { rank: i + 1, teamId: '', prevRank: i + 1, notes: '' };
-        const team = state.teams.find(t => t.id === entry.teamId);
-        const delta = (entry.prevRank && entry.teamId) ? (entry.prevRank - (i + 1)) : 0;
-        const deltaLabel = delta > 0 ? `<span class="text-emerald-400 font-bold">+${delta}</span>` : (delta < 0 ? `<span class="text-rose-400 font-bold">${delta}</span>` : '<span class="text-slate-500">—</span>');
-        return `
-          <tr>
-            <td class="py-2.5 px-4 font-black text-amber-400">#${i + 1}</td>
-            <td class="py-2.5 px-4">
-              <select data-cfp-rank="${i}" class="bg-[#090d16] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-100 w-56">
-                <option value="">-- Select Team --</option>
-                ${state.teams.map(t => `<option value="${t.id}" ${t.id === entry.teamId ? 'selected' : ''}>${t.name}</option>`).join('')}
-              </select>
-            </td>
-            <td class="py-2.5 px-4 text-slate-300">${team?.conf || '—'}</td>
-            <td class="py-2.5 px-4 font-bold text-slate-200">${team ? `${team.ow}-${team.ol}` : '—'}</td>
-            <td class="py-2.5 px-4">${deltaLabel}</td>
-            <td class="py-2.5 px-4">
-              <input data-cfp-note="${i}" value="${entry.notes || ''}" placeholder="Note..." class="bg-[#090d16] border border-slate-800 rounded px-2 py-1 text-xs text-slate-300 w-40" />
-            </td>
-          </tr>
+                    <div class="mt-3 space-y-1.5">
+                      ${swapPreview}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
         `;
-      }).join('');
+      } else {
+        const sorted = [...teams].sort((a, b) => a.name.localeCompare(b.name));
+        container.innerHTML = `
+          <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-4">
+            <h2 class="text-sm font-black uppercase tracking-wider text-white mb-3">All FBS Teams (${sorted.length})</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${sorted.map((t, i) => renderTeamRow(t, i, true)).join('')}
+            </div>
+          </div>
+        `;
+      }
 
-      tbody.querySelectorAll('[data-cfp-rank]').forEach(selEl => {
-        selEl.addEventListener('change', () => {
-          const idx = Number(selEl.dataset.cfpRank);
-          state.cfpPolls[week][idx].teamId = selEl.value;
-          saveState();
-          renderCfp();
-          renderStandings();
-        });
-      });
-
-      tbody.querySelectorAll('[data-cfp-note]').forEach(inp => {
-        inp.addEventListener('change', () => {
-          const idx = Number(inp.dataset.cfpNote);
-          state.cfpPolls[week][idx].notes = inp.value;
-          saveState();
-        });
+      container.querySelectorAll('.team-trigger').forEach(btn => {
+        btn.addEventListener('click', () => openDrawer(btn.dataset.team));
       });
     }
 
-    function renderWatchAndAwards() {
-      const pct = t => (t.ow + t.ol) ? t.ow / (t.ow + t.ol) : 0;
-      const g5 = state.teams.filter(t => t.tier === 'G5').sort((a, b) => pct(b) - pct(a)).slice(0, 6);
-      const danger = state.teams.filter(t => t.tier === 'P5' && BLUE_BLOODS.has(t.name)).sort((a, b) => pct(a) - pct(b)).slice(0, 6);
-      const yoyo = state.teams.filter(t => t.yoyo);
+    function flipVenue(venue) {
+      if (venue === 'vs') return '@';
+      if (venue === '@') return 'vs';
+      return 'N';
+    }
 
-      document.getElementById('watchPromo').innerHTML = g5.map(t => `<div class="flex justify-between px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800"><span class="font-bold text-white">${t.name} <span class="text-slate-500">(${t.conf})</span></span><span class="text-emerald-300 font-bold">${t.ow}-${t.ol}</span></div>`).join('');
-      document.getElementById('watchDanger').innerHTML = danger.map(t => `<div class="flex justify-between px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800"><span class="font-bold text-white">★ ${t.name} <span class="text-slate-500">(${t.conf})</span></span><span class="text-rose-300 font-bold">${t.ow}-${t.ol}</span></div>`).join('');
-      document.getElementById('watchYoyo').innerHTML = yoyo.length ? yoyo.map(t => `<div class="flex justify-between px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800"><span class="font-bold text-sky-300">${t.name}</span><span class="text-slate-400">${t.conf}</span></div>`).join('') : '<div class="text-slate-500">No Yo-Yo shields active. Toggle Yo-Yo on any row.</div>';
+    function flipResult(result) {
+      const m = (result || '').trim().match(/^([WL])\s+(\d+)\s*-\s*(\d+)$/i);
+      if (!m) return '';
+      const oppWL = m[1].toUpperCase() === 'W' ? 'L' : 'W';
+      return `${oppWL} ${m[3]}-${m[2]}`;
+    }
 
-      const topRise = g5[0];
-      const topCollapse = danger[0];
-      const cards = [
-        { title: 'Biggest Surprise Rise', team: topRise?.name || 'TBD', detail: `${topRise?.conf || ''} • ${topRise?.ow || 0}-${topRise?.ol || 0}` },
-        { title: 'Biggest Blue Blood Sweat', team: topCollapse?.name || 'TBD', detail: `${topCollapse?.conf || ''} • ${topCollapse?.ow || 0}-${topCollapse?.ol || 0}` },
-        { title: 'Yo-Yo Shield Count', team: `${yoyo.length} Protected`, detail: 'Exempt from back-to-back drops' },
-        { title: 'Active Season', team: `Season ${state.season}`, detail: state.autoSort ? 'Auto-Sort Enabled' : 'Manual / In-Game Order' }
-      ];
-      document.getElementById('awardsContainer').innerHTML = cards.map(c => `
-        <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-5">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-400">${c.title}</div>
-          <div class="text-xl font-black text-white mt-1">${c.team}</div>
-          <div class="text-xs text-slate-400 mt-1">${c.detail}</div>
+    function openDrawer(teamName) {
+      activeDrawerTeam = teamName;
+      const team = state.teams.find(t => t.name === teamName);
+      if (!team) return;
+
+      document.getElementById('drawerHeader').innerHTML = `
+        ${logoBadgeHTML(team.name, 'w-11 h-11')}
+        <div>
+          <div class="flex items-center gap-2">
+            ${team.rank ? `<span class="text-xs font-extrabold text-amber-300">#${team.rank}</span>` : ''}
+            <h2 class="text-lg font-black text-white">${team.name}</h2>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            ${confPill(team.conf)}
+            <span class="text-xs text-slate-300 tabular-nums">OVR ${team.ovrRec} · CONF ${team.confRec}</span>
+          </div>
         </div>
-      `).join('');
+      `;
+
+      document.getElementById('gameOpponent').value = '';
+      document.getElementById('gameResult').value = '';
+      document.getElementById('pasteLineInput').value = '';
+      renderDrawerSchedule();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
     }
 
-    function renderTicker() {
-      const items = CONFERENCE_PAIRS.map(p => {
-        const g5Top = sortedTeamsForConf(p.g5).slice(0, p.count).map(t => t.name).join(', ');
-        const p5Bot = sortedTeamsForConf(p.p5).slice(-p.count).map(t => t.name).join(', ');
-        return `${p.pair}: UP [${g5Top}] • DOWN [${p5Bot}]`;
-      });
-      document.getElementById('tickerText').textContent = items.join('   ///   ');
-    }
-
-    function renderAll() {
-      document.getElementById('seasonBadge').textContent = `Season ${state.season}`;
-      const sortBtn = document.getElementById('autoSortBtn');
-      sortBtn.textContent = `Auto-Sort: ${state.autoSort ? 'ON' : 'OFF'}`;
-      document.getElementById('undoSeasonBtn').disabled = !state.lastSnapshot;
-      renderStandings();
-      renderCfp();
-      renderWatchAndAwards();
-      renderTicker();
-    }
-
-    function rolloverSeason() {
-      state.lastSnapshot = JSON.parse(JSON.stringify({ season: state.season, teams: state.teams }));
-      for (const p of CONFERENCE_PAIRS) {
-        const p5List = sortedTeamsForConf(p.p5);
-        const g5List = sortedTeamsForConf(p.g5);
-        const movingDown = p5List.slice(-p.count).filter(t => !t.yoyo);
-        const movingUp = g5List.slice(0, p.count);
-        const swaps = Math.min(movingDown.length, movingUp.length);
-        for (let i = 0; i < swaps; i++) {
-          const downTeam = movingDown[i];
-          const upTeam = movingUp[i];
-          downTeam.conf = p.g5;
-          downTeam.tier = 'G5';
-          upTeam.conf = p.p5;
-          upTeam.tier = 'P5';
-        }
-      }
-      state.teams.forEach((t, idx) => {
-        t.ow = 0;
-        t.ol = 0;
-        t.cw = 0;
-        t.cl = 0;
-        t.rankOrder = idx + 1;
-      });
-      state.season += 1;
-      saveState();
-      renderAll();
-      showToast(`Rolled over to Season ${state.season}!`);
-    }
-
-    document.querySelectorAll('[data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        ['standings', 'cfp', 'watch', 'awards'].forEach(t => {
-          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        });
-        document.querySelectorAll('[data-tab]').forEach(b => {
-          const active = b.dataset.tab === tab;
-          b.className = active
-            ? 'nav-tab px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer'
-            : 'nav-tab px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 cursor-pointer';
-        });
-      });
-    });
-
-    document.getElementById('pairFilter').addEventListener('change', renderStandings);
-    document.getElementById('teamSearch').addEventListener('input', renderStandings);
-    document.getElementById('cfpWeekSelect').addEventListener('change', () => { renderCfp(); renderStandings(); });
-    document.getElementById('autoSortBtn').addEventListener('click', () => {
-      state.autoSort = !state.autoSort;
-      saveState();
-      renderAll();
-    });
-    document.getElementById('rolloverBtn').addEventListener('click', rolloverSeason);
-    document.getElementById('undoSeasonBtn').addEventListener('click', () => {
-      if (!state.lastSnapshot) return;
-      state.season = state.lastSnapshot.season;
-      state.teams = state.lastSnapshot.teams;
-      state.lastSnapshot = null;
-      saveState();
-      renderAll();
-      showToast('Reverted last season swap');
-    });
-
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `cfb27-dynasty-season-${state.season}.json`;
-      a.click();
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (!Array.isArray(parsed.teams)) throw new Error('Invalid save');
-        state = { ...buildInitialState(), ...parsed };
-        saveState();
-        renderAll();
-        showToast('Imported dynasty save');
-      } catch {
-        showToast('Could not import JSON file');
-      }
-    });
-
-    document.getElementById('cfpCopyPrevBtn').addEventListener('click', () => {
-      const sel = document.getElementById('cfpWeekSelect');
-      const idx = sel.selectedIndex;
-      if (idx <= 0) return;
-      const prevKey = CFP_WEEKS[idx - 1];
-      const curKey = CFP_WEEKS[idx];
-      state.cfpPolls[curKey] = JSON.parse(JSON.stringify(state.cfpPolls[prevKey] || []));
-      saveState();
-      renderCfp();
-      renderStandings();
-      showToast(`Copied ${prevKey} into ${curKey}`);
-    });
-
-    function openPhotoModal(mode = 'standings') {
-      ocrMode = mode;
-      const confSelect = document.getElementById('photoConfSelect');
-      confSelect.innerHTML = Object.keys(RAW_CONFERENCES).map(c => `<option value="${c}">${c}</option>`).join('');
-      const isCfp = mode === 'cfp';
-      document.querySelector('#photoModal h3').textContent = isCfp ? 'CFP Top 25 Screenshot Importer' : 'Standings Screenshot Importer';
-      document.getElementById('photoModalDesc').textContent = isCfp
-        ? 'Upload 1–3 CFP screenshots. Batch OCR scans every image and merges ranks #1–#25.'
-        : 'Upload multiple conference screenshots at once. Batch OCR auto-detects conferences, sharpens text, and matches W-L records.';
-      confSelect.parentElement.classList.toggle('hidden', isCfp);
-      document.getElementById('photoRecordScope').parentElement.classList.toggle('hidden', isCfp);
-      document.getElementById('applyOcrBtn').textContent = isCfp ? 'Apply CFP Ranks' : 'Apply Matched Records';
-      document.getElementById('ocrPreviewWrap').classList.add('hidden');
-      document.getElementById('applyOcrBtn').disabled = true;
-      renderPhotoGallery();
-      document.getElementById('photoModal').classList.remove('hidden');
-    }
-
-    function renderPhotoGallery() {
-      const gallery = document.getElementById('photoGallery');
-      gallery.innerHTML = uploadedPhotos.map((p, i) => `
-        <div class="relative rounded-lg overflow-hidden border border-slate-700 bg-slate-900">
-          <img src="${p.url}" alt="${p.name}" class="w-full h-24 object-cover" />
-          <div class="px-2 py-1 text-[10px] text-slate-300 truncate">${i + 1}. ${p.name}</div>
-        </div>
-      `).join('');
-      document.getElementById('runOcrBtn').disabled = uploadedPhotos.length === 0;
-    }
-
-    document.getElementById('openPhotoImportBtn').addEventListener('click', () => openPhotoModal('standings'));
-    document.getElementById('openCfpPhotoBtn').addEventListener('click', () => openPhotoModal('cfp'));
-    document.getElementById('closePhotoModalBtn').addEventListener('click', () => document.getElementById('photoModal').classList.add('hidden'));
-
-    document.getElementById('photoFileInput').addEventListener('change', e => {
-      const files = Array.from(e.target.files || []);
-      for (const f of files) {
-        uploadedPhotos.push({ name: f.name, url: URL.createObjectURL(f) });
-      }
-      renderPhotoGallery();
-      document.getElementById('ocrStatusText').textContent = `${uploadedPhotos.length} photo(s) ready to scan`;
-    });
-
-    document.getElementById('clearPhotosBtn').addEventListener('click', () => {
-      uploadedPhotos = [];
-      ocrMatches = [];
-      cfpOcrMatches = [];
-      document.getElementById('ocrPreviewWrap').classList.add('hidden');
-      document.getElementById('applyOcrBtn').disabled = true;
-      document.getElementById('ocrStatusText').textContent = 'Cleared photos';
-      renderPhotoGallery();
-    });
-
-    async function ensureTesseract() {
-      if (window.Tesseract) return window.Tesseract;
-      if (!tesseractPromise) {
-        tesseractPromise = new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.onload = () => resolve(window.Tesseract);
-          s.onerror = reject;
-          document.head.appendChild(s);
-        });
-      }
-      return tesseractPromise;
-    }
-
-    async function preprocessImageForOcr(url) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          try {
-            const scale = img.width < 1400 ? 1.8 : 1.25;
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.min(2800, Math.round(img.width * scale));
-            canvas.height = Math.min(3600, Math.round(img.height * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const d = imageData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              const boosted = lum > 135 ? Math.min(255, (lum - 128) * 1.45 + 128) : Math.max(0, (lum - 128) * 1.45 + 128);
-              d[i] = d[i + 1] = d[i + 2] = boosted;
-            }
-            ctx.putImageData(imageData, 0, 0);
-            resolve(canvas.toDataURL('image/png'));
-          } catch {
-            resolve(url);
-          }
-        };
-        img.onerror = () => resolve(url);
-        img.src = url;
-      });
-    }
-
-    function normalizeName(str) {
-      return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\b(university|state|st|college|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    function matchTeamFuzzy(line, pool) {
-      const lower = String(line || '').toLowerCase();
-      const normLine = normalizeName(line);
-      let best = null;
-      let bestScore = 0;
-      for (const team of pool) {
-        const tLower = team.name.toLowerCase();
-        const tNorm = normalizeName(team.name);
-        let score = 0;
-        if (lower.includes(tLower)) score = 100 + tLower.length;
-        else if (tNorm && normLine.includes(tNorm)) score = 85 + tNorm.length;
-        else {
-          const tokens = tNorm.split(' ').filter(tok => tok.length >= 3);
-          if (tokens.length && tokens.every(tok => normLine.includes(tok))) score = 70 + tokens.length * 5;
-        }
-        if (score > bestScore) { bestScore = score; best = team; }
-      }
-      return bestScore >= 70 ? best : null;
-    }
-
-    function detectConferenceFromText(text) {
-      const lower = String(text || '').toLowerCase();
-      let winner = null;
-      let bestHits = 0;
-      for (const [conf, names] of Object.entries(RAW_CONFERENCES)) {
-        let hits = lower.includes(conf.toLowerCase()) ? 4 : 0;
-        for (const n of names) if (lower.includes(n.toLowerCase())) hits += 1;
-        if (hits > bestHits) { bestHits = hits; winner = conf; }
-      }
-      return bestHits >= 3 ? winner : null;
-    }
-
-    async function runOcr() {
-      if (!uploadedPhotos.length) return;
-      const statusEl = document.getElementById('ocrStatusText');
-      const previewWrap = document.getElementById('ocrPreviewWrap');
-      const previewList = document.getElementById('ocrPreviewList');
-      const applyBtn = document.getElementById('applyOcrBtn');
-      const fallbackConf = document.getElementById('photoConfSelect').value;
-
-      statusEl.textContent = 'Loading OCR engine...';
-      try {
-        const Tess = await ensureTesseract();
-        const mergedCfp = new Map();
-        const mergedStandings = new Map();
-
-        for (let i = 0; i < uploadedPhotos.length; i++) {
-          const photo = uploadedPhotos[i];
-          statusEl.textContent = `Scanning photo ${i + 1} of ${uploadedPhotos.length}...`;
-          const processed = await preprocessImageForOcr(photo.url);
-          const { data } = await Tess.recognize(processed, 'eng');
-          const rawText = String(data.text || '');
-          const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-          if (ocrMode === 'cfp') {
-            for (const line of lines) {
-              const m = line.match(/^\s*#?\s*(\d{1,2})\b/);
-              if (!m) continue;
-              const rank = Number(m[1]);
-              if (rank < 1 || rank > 25 || mergedCfp.has(rank)) continue;
-              const team = matchTeamFuzzy(line, state.teams);
-              if (team) mergedCfp.set(rank, { rank, teamId: team.id, name: team.name, photo: photo.name });
-            }
-          } else {
-            const conf = detectConferenceFromText(rawText) || fallbackConf;
-            const pool = state.teams.filter(t => t.conf === conf);
-            for (const line of lines) {
-              const rec = line.match(/(\d{1,2})\s*[-–—]\s*(\d{1,2})/);
-              if (!rec) continue;
-              const team = matchTeamFuzzy(line, pool) || matchTeamFuzzy(line, state.teams);
-              if (!team) continue;
-              const w = Number(rec[1]);
-              const l = Number(rec[2]);
-              if (w + l > 18) continue;
-              mergedStandings.set(team.id, { teamId: team.id, name: team.name, conf, w, l, photo: photo.name });
-            }
-          }
-        }
-
-        previewWrap.classList.remove('hidden');
-        if (ocrMode === 'cfp') {
-          cfpOcrMatches = Array.from(mergedCfp.values()).sort((a, b) => a.rank - b.rank);
-          previewList.innerHTML = cfpOcrMatches.length
-            ? cfpOcrMatches.map(m => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111827] border border-slate-800"><span><strong class="text-amber-400">#${m.rank}</strong> ${m.name}</span><span class="text-sky-300">${m.photo}</span></div>`).join('')
-            : '<div class="text-amber-300">No CFP ranks matched.</div>';
-          applyBtn.disabled = cfpOcrMatches.length === 0;
-          statusEl.textContent = `Matched ${cfpOcrMatches.length} CFP teams`;
-        } else {
-          ocrMatches = Array.from(mergedStandings.values());
-          previewList.innerHTML = ocrMatches.length
-            ? ocrMatches.map(m => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111827] border border-slate-800"><span>${m.name} <span class="text-slate-500">(${m.conf})</span></span><span class="text-emerald-300 font-bold">${m.w}-${m.l}</span></div>`).join('')
-            : '<div class="text-amber-300">No W-L lines matched.</div>';
-          applyBtn.disabled = ocrMatches.length === 0;
-          statusEl.textContent = `Matched ${ocrMatches.length} teams`;
-        }
-      } catch {
-        statusEl.textContent = 'OCR failed in this browser.';
-      }
-    }
-
-    document.getElementById('runOcrBtn').addEventListener('click', runOcr);
-
-    document.getElementById('applyOcrBtn').addEventListener('click', () => {
-      if (ocrMode === 'cfp') {
-        const weekKey = document.getElementById('cfpWeekSelect').value || CFP_WEEKS[0];
-        const prev = state.cfpPolls[weekKey] || [];
-        state.cfpPolls[weekKey] = Array.from({ length: 25 }, (_, i) => {
-          const found = cfpOcrMatches.find(m => m.rank === i + 1);
-          const p = prev[i] || {};
-          return { rank: i + 1, teamId: found ? found.teamId : (p.teamId || ''), prevRank: p.prevRank ?? p.rank ?? null, notes: found ? 'OCR import' : (p.notes || '') };
-        });
-        saveState();
-        renderAll();
-        document.getElementById('photoModal').classList.add('hidden');
-        showToast(`Applied ${cfpOcrMatches.length} CFP ranks to ${weekKey}`);
+    function renderDrawerSchedule() {
+      const listEl = document.getElementById('drawerScheduleList');
+      const games = state.schedulesByTeam[activeDrawerTeam] || [];
+      if (!games.length) {
+        listEl.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center border border-dashed border-slate-800 rounded-xl">No games logged yet. Add a slot above or paste a line.</div>`;
         return;
       }
 
-      const scope = document.getElementById('photoRecordScope').value;
-      for (const m of ocrMatches) {
-        const team = state.teams.find(t => t.id === m.teamId);
-        if (!team) continue;
-        if (scope === 'conf') { team.cw = m.w; team.cl = m.l; }
-        else { team.ow = m.w; team.ol = m.l; }
+      listEl.innerHTML = games.map((g, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-extrabold text-amber-300 w-9 tabular-nums">${g.week}</span>
+            <span class="text-slate-400 w-4 text-center">${g.venue}</span>
+            ${logoBadgeHTML(g.opponent, 'w-6 h-6')}
+            <span class="font-bold text-white truncate">${g.opponent}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${g.result ? `<span class="font-bold text-emerald-300 tabular-nums">${g.result}</span>` : ''}
+            <button data-idx="${idx}" class="del-game-btn text-rose-400 hover:text-rose-300 font-bold px-1.5">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.del-game-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.idx);
+          state.schedulesByTeam[activeDrawerTeam].splice(i, 1);
+          saveState();
+          renderDrawerSchedule();
+          renderView();
+        });
+      });
+    }
+
+    function upsertGame(teamName, entry, mirror = false) {
+      if (!state.schedulesByTeam[teamName]) state.schedulesByTeam[teamName] = [];
+      const arr = state.schedulesByTeam[teamName];
+      const existingIdx = arr.findIndex(g => g.week === entry.week);
+      if (existingIdx >= 0) arr[existingIdx] = entry;
+      else arr.push(entry);
+
+      if (mirror) {
+        const oppTeam = state.teams.find(t => t.name.toLowerCase() === entry.opponent.toLowerCase());
+        if (oppTeam) {
+          if (!state.schedulesByTeam[oppTeam.name]) state.schedulesByTeam[oppTeam.name] = [];
+          const oppArr = state.schedulesByTeam[oppTeam.name];
+          const oppEntry = {
+            week: entry.week,
+            venue: flipVenue(entry.venue),
+            opponent: teamName,
+            result: flipResult(entry.result)
+          };
+          const oppIdx = oppArr.findIndex(g => g.week === oppEntry.week);
+          if (oppIdx >= 0) oppArr[oppIdx] = oppEntry;
+          else oppArr.push(oppEntry);
+        }
       }
-      saveState();
-      renderAll();
-      document.getElementById('photoModal').classList.add('hidden');
-      showToast(`Applied ${ocrMatches.length} team records`);
-    });
+    }
 
-    // Dynamic PWA manifest
-    try {
-      const manifest = { name: 'CFB 27 Dynasty Broadcast Hub', short_name: 'CFB 27 Hub', start_url: '.', display: 'standalone', background_color: '#090d16', theme_color: '#090d16' };
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-      document.head.appendChild(link);
-    } catch {}
+    // --- Screenshot OCR Helpers ---
+    function normalizeTeamName(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s&']/g, ' ')
+        .replace(/\b(state|st|university|univ|of|the)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
-    renderAll();
+    function scoreTeamMatch(rawName, candidateName) {
+      const a = normalizeTeamName(rawName);
+      const b = normalizeTeamName(candidateName);
+      if (!a || !b) return 0;
+      if (a === b) return 100;
+      if (b.includes(a) || a.includes(b)) return 88;
+      const aTok = new Set(a.split(' '));
+      const bTok = new Set(b.split(' '));
+      let overlap = 0;
+      aTok.forEach(t => { if (bTok.has(t)) overlap++; });
+      return Math.round((overlap / Math.max(aTok.size, bTok.size)) * 80);
+    }
+
+    function preprocessTableCanvas(img) {
+      const canvas = document.getElementById('ocrCanvas');
+      const ctx = canvas.getContext('2d');
+      // Crop to the standings table area (avoids right-hand card & top/bottom bars)
+      const sx = Math.floor(img.width * 0.035);
+      const sy = Math.floor(img.height * 0.16);
+      const sw = Math.floor(img.width * 0.695);
+      const sh = Math.floor(img.height * 0.74);
+
+      const scale = Math.min(2, 1600 / Math.max(sw, 1));
+      canvas.width = Math.floor(sw * scale);
+      canvas.height = Math.floor(sh * scale);
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+
+      // High-contrast grayscale + soft threshold for crisp OCR on dark/light game UI
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const boosted = lum > 135 ? 255 : Math.max(0, (lum - 55) * 1.4);
+        d[i] = d[i + 1] = d[i + 2] = boosted;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    }
+
+    function parseOcrLines(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+
+      for (const line of lines) {
+        const recs = [...line.matchAll(/\b(\d{1,2}-\d{1,2})\b/g)].map(m => m[1]);
+        if (recs.length < 2) continue;
+
+        const confRec = recs[0];
+        const ovrRec = recs[3] || recs[1];
+        const rankMatch = line.match(/^\s*(\d{1,2})\s+(?=[A-Za-z])/);
+        const rank = rankMatch ? Number(rankMatch[1]) : null;
+
+        const cleaned = line
+          .replace(/^\s*\d{1,2}\s+/, '')
+          .replace(/\b\d{1,2}-\d{1,2}\b/g, ' ')
+          .replace(/\b0?\.\d{3}\b/g, ' ')
+          .replace(/\b-?\d{1,3}(?:\.\d)?\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        let bestTeam = null;
+        let bestScore = 0;
+        for (const t of state.teams) {
+          const s = scoreTeamMatch(cleaned, t.name);
+          if (s > bestScore) {
+            bestScore = s;
+            bestTeam = t;
+          }
+        }
+
+        if (bestTeam && bestScore >= 55) {
+          parsed.push({
+            checked: bestScore >= 75,
+            teamName: bestTeam.name,
+            rawSnippet: cleaned.slice(0, 36),
+            score: bestScore,
+            confRec,
+            ovrRec,
+            rank: rank && rank <= 25 ? rank : bestTeam.rank
+          });
+        }
+      }
+
+      // Deduplicate by team keeping highest confidence score
+      const map = new Map();
+      for (const row of parsed) {
+        const prev = map.get(row.teamName);
+        if (!prev || row.score > prev.score) map.set(row.teamName, row);
+      }
+      return [...map.values()];
+    }
+
+    function renderOcrResults() {
+      const list = document.getElementById('ocrResultsList');
+      const summary = document.getElementById('ocrMatchSummary');
+      const applyBtn = document.getElementById('applyOcrBtn');
+
+      if (!ocrParsedRows.length) {
+        summary.textContent = '0 matches';
+        applyBtn.disabled = true;
+        list.innerHTML = `<div class="text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl p-4 text-center">No standings rows matched yet. Try cropping tightly to the table.</div>`;
+        return;
+      }
+
+      const checkedCount = ocrParsedRows.filter(r => r.checked).length;
+      summary.textContent = `${ocrParsedRows.length} matched (${checkedCount} selected)`;
+      applyBtn.disabled = checkedCount === 0;
+
+      list.innerHTML = ocrParsedRows.map((r, i) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" data-ocr-idx="${i}" ${r.checked ? 'checked' : ''} class="ocr-check rounded accent-amber-500 shrink-0" />
+            ${logoBadgeHTML(r.teamName, 'w-6 h-6')}
+            <div class="min-w-0 flex-1">
+              <select data-ocr-team="${i}" class="ocr-team bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-xs font-bold text-white max-w-full">
+                ${state.teams.map(t => `<option value="${t.name}" ${t.name === r.teamName ? 'selected' : ''}>${t.name}</option>`).join('')}
+              </select>
+              <div class="text-[10px] text-slate-500 truncate mt-0.5">OCR (${r.score}%): "${r.rawSnippet}"</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 tabular-nums">
+            <label class="text-[10px] text-slate-400">CONF
+              <input type="text" data-ocr-conf="${i}" value="${r.confRec}" class="ocr-conf w-12 ml-0.5 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-xs font-bold text-slate-200 text-center" />
+            </label>
+            <label class="text-[10px] text-slate-400">OVR
+              <input type="text" data-ocr-ovr="${i}" value="${r.ovrRec}" class="ocr-ovr w-12 ml-0.5 bg-slate-950 border border-emerald-700/60 rounded px-1.5 py-0.5 text-xs font-bold text-emerald-300 text-center" />
+            </label>
+            <label class="text-[10px] text-slate-400">#
+              <input type="number" min="1" max="25" data-ocr-rank="${i}" value="${r.rank || ''}" placeholder="-" class="ocr-rank w-11 ml-0.5 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-xs font-bold text-amber-300 text-center" />
+            </label>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.ocr-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          ocrParsedRows[Number(cb.dataset.ocrIdx)].checked = cb.checked;
+          renderOcrResults();
+        });
+      });
+
+      list.querySelectorAll('.ocr-team').forEach(sel => {
+        sel.addEventListener('change', () => {
+          ocrParsedRows[Number(sel.dataset.ocrTeam)].teamName = sel.value;
+          renderOcrResults();
+        });
+      });
+
+      list.querySelectorAll('.ocr-conf').forEach(inp => {
+        inp.addEventListener('input', () => {
+          ocrParsedRows[Number(inp.dataset.ocrConf)].confRec = inp.value.trim();
+        });
+      });
+
+      list.querySelectorAll('.ocr-ovr').forEach(inp => {
+        inp.addEventListener('input', () => {
+          ocrParsedRows[Number(inp.dataset.ocrOvr)].ovrRec = inp.value.trim();
+        });
+      });
+
+      list.querySelectorAll('.ocr-rank').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const v = Number(inp.value);
+          ocrParsedRows[Number(inp.dataset.ocrRank)].rank = v >= 1 && v <= 25 ? v : null;
+        });
+      });
+    }
+
+    async function runOcrOnFiles() {
+      if (!ocrFiles.length || typeof Tesseract === 'undefined') {
+        return showToast('OCR engine unavailable or no file selected.', true);
+      }
+      const progressBox = document.getElementById('ocrProgressBox');
+      const statusText = document.getElementById('ocrStatusText');
+      const pctText = document.getElementById('ocrPctText');
+      const bar = document.getElementById('ocrBar');
+      progressBox.classList.remove('hidden');
+
+      const allRows = [];
+      for (let fIdx = 0; fIdx < ocrFiles.length; fIdx++) {
+        const file = ocrFiles[fIdx];
+        const img = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = reject;
+            im.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const canvas = preprocessTableCanvas(img);
+        statusText.textContent = `Scanning image ${fIdx + 1} of ${ocrFiles.length}...`;
+
+        const res = await Tesseract.recognize(canvas, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              const overall = Math.round(((fIdx + m.progress) / ocrFiles.length) * 100);
+              pctText.textContent = `${overall}%`;
+              bar.style.width = `${overall}%`;
+            }
+          }
+        });
+
+        allRows.push(...parseOcrLines(res.data?.text || ''));
+      }
+
+      const dedup = new Map();
+      for (const r of allRows) {
+        const prev = dedup.get(r.teamName);
+        if (!prev || r.score > prev.score) dedup.set(r.teamName, r);
+      }
+      ocrParsedRows = [...dedup.values()];
+      pctText.textContent = '100%';
+      bar.style.width = '100%';
+      statusText.textContent = 'Done';
+      renderOcrResults();
+      showToast(`OCR detected ${ocrParsedRows.length} team rows.`);
+    }
+
+    function initControls() {
+      const confSelect = document.getElementById('confFilter');
+      const confs = [...new Set(state.teams.map(t => t.conf))];
+      confs.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        confSelect.appendChild(opt);
+      });
+
+      const dl = document.getElementById('teamDatalist');
+      state.teams.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.name;
+        dl.appendChild(opt);
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const active = b.dataset.tab === activeTab;
+            b.className = `tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold ${
+              active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'
+            }`;
+          });
+          renderView();
+        });
+      });
+
+      confSelect.addEventListener('change', renderView);
+      document.getElementById('searchInput').addEventListener('input', renderView);
+
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      });
+      document.getElementById('drawerBackdrop').addEventListener('click', e => {
+        if (e.target.id === 'drawerBackdrop') e.currentTarget.classList.add('hidden');
+      });
+
+      document.getElementById('saveGameBtn').addEventListener('click', () => {
+        if (!activeDrawerTeam) return;
+        const week = document.getElementById('gameWeek').value;
+        const venue = document.getElementById('gameVenue').value;
+        const opponent = document.getElementById('gameOpponent').value.trim();
+        const result = document.getElementById('gameResult').value.trim();
+        const mirror = document.getElementById('mirrorToggle').checked;
+        if (!opponent) return showToast('Enter an opponent name first.', true);
+
+        upsertGame(activeDrawerTeam, { week, venue, opponent, result }, mirror);
+        saveState();
+        renderDrawerSchedule();
+        renderView();
+        showToast(`Saved ${week} ${venue} ${opponent}${mirror ? ' (mirrored)' : ''}.`);
+      });
+
+      document.getElementById('pasteLineBtn').addEventListener('click', () => {
+        if (!activeDrawerTeam) return;
+        const raw = document.getElementById('pasteLineInput').value.trim();
+        const m = raw.match(/^(W\d+|CCG)\s+(vs|@|N)\s+(.+?)(?:\s+([WL]\s+\d+-\d+))?$/i);
+        if (!m) return showToast('Use format: W8 vs Auburn W 35-14', true);
+        const entry = {
+          week: m[1].toUpperCase(),
+          venue: m[2],
+          opponent: m[3].trim(),
+          result: (m[4] || '').toUpperCase()
+        };
+        const mirror = document.getElementById('mirrorToggle').checked;
+        upsertGame(activeDrawerTeam, entry, mirror);
+        saveState();
+        renderDrawerSchedule();
+        renderView();
+        showToast(`Parsed ${entry.week} ${entry.venue} ${entry.opponent}.`);
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cfb27-dynasty-hub.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON backup.');
+      });
+
+      document.getElementById('importInput').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!Array.isArray(data.teams)) throw new Error('Invalid save file');
+          state = {
+            teams: data.teams.filter(t => t.name !== 'Delaware State'),
+            schedulesByTeam: data.schedulesByTeam || {}
+          };
+          saveState();
+          renderView();
+          showToast('Imported JSON backup.');
+        } catch {
+          showToast('Invalid JSON file.', true);
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state = buildSeedState();
+        saveState();
+        renderView();
+        showToast('Reset to screenshot seed (137 FBS teams).');
+      });
+
+      // Scanner modal wiring
+      const scannerModal = document.getElementById('scannerModal');
+      document.getElementById('openScannerBtn').addEventListener('click', () => scannerModal.classList.remove('hidden'));
+      document.getElementById('closeScannerBtn').addEventListener('click', () => scannerModal.classList.add('hidden'));
+      scannerModal.addEventListener('click', e => {
+        if (e.target.id === 'scannerModal') scannerModal.classList.add('hidden');
+      });
+
+      document.getElementById('scannerFileInput').addEventListener('change', e => {
+        ocrFiles = [...(e.target.files || [])];
+        ocrParsedRows = [];
+        document.getElementById('runOcrBtn').disabled = ocrFiles.length === 0;
+        renderOcrResults();
+        if (ocrFiles.length) showToast(`Loaded ${ocrFiles.length} screenshot(s) for OCR.`);
+      });
+
+      document.getElementById('runOcrBtn').addEventListener('click', runOcrOnFiles);
+
+      document.getElementById('ocrSelectAllBtn').addEventListener('click', () => {
+        ocrParsedRows.forEach(r => { r.checked = true; });
+        renderOcrResults();
+      });
+
+      document.getElementById('ocrSelectNoneBtn').addEventListener('click', () => {
+        ocrParsedRows.forEach(r => { r.checked = false; });
+        renderOcrResults();
+      });
+
+      document.getElementById('applyOcrBtn').addEventListener('click', () => {
+        const selected = ocrParsedRows.filter(r => r.checked);
+        if (!selected.length) return;
+        let updated = 0;
+        for (const row of selected) {
+          const team = state.teams.find(t => t.name === row.teamName);
+          if (!team) continue;
+          team.confRec = row.confRec;
+          team.ovrRec = row.ovrRec;
+          if (row.rank) team.rank = row.rank;
+          updated++;
+        }
+        saveState();
+        renderView();
+        scannerModal.classList.add('hidden');
+        showToast(`Updated ${updated} team record(s) from OCR.`);
+      });
+    }
+
+    initControls();
+    renderView();
   </script>
 </body>
 </html>
