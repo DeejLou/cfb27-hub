@@ -457,7 +457,7 @@
       return name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
     }
 
-    function logoBadgeHTML(name, sizeClass = 'w-7 h-7') {
+    function logoBadgeHTML(name, sizeClass = 'w-10 h-10') {
       const id = ESPN_IDS[name];
       const fallback = `<span class="${sizeClass} rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-black text-slate-200 inline-flex items-center justify-center shrink-0">${initials(name)}</span>`;
       if (!id) return fallback;
@@ -465,7 +465,7 @@
       return `
         <span class="relative ${sizeClass} inline-flex items-center justify-center shrink-0">
           <img src="${src}" alt="${name}" loading="lazy"
-            class="${sizeClass} object-contain rounded-md bg-slate-900/70 p-0.5 border border-slate-800"
+            class="${sizeClass} object-contain rounded-lg bg-white p-1 border border-slate-300"
             onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
           <span style="display:none" class="${sizeClass} rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-black text-slate-200 items-center justify-center">${initials(name)}</span>
         </span>
@@ -500,7 +500,7 @@
           <div class="flex items-center gap-3 min-w-0">
             ${draggable ? '<span class="drag-handle cursor-grab select-none touch-none px-1 text-slate-500" title="Drag to move">≡</span>' : ''}
             <span class="w-5 text-xs font-bold text-slate-500 tabular-nums">${idx + 1}</span>
-            ${logoBadgeHTML(t.name, 'w-7 h-7')}
+            ${logoBadgeHTML(t.name, 'w-10 h-10')}
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 ${t.rank ? `<span class="text-[11px] font-extrabold text-amber-300 tabular-nums">#${t.rank}</span>` : ''}
@@ -608,7 +608,7 @@
                 return `
                   <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/90 text-xs">
                     <button data-team="${down.name}" class="team-trigger inline-flex items-center gap-2 font-bold text-rose-200 hover:text-white">
-                      ${logoBadgeHTML(down.name, 'w-5 h-5')}
+                      ${logoBadgeHTML(down.name, 'w-7 h-7')}
                       <span>${down.name}</span>
                       <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">OUT</span>
                     </button>
@@ -616,7 +616,7 @@
                     <button data-team="${up.name}" class="team-trigger inline-flex items-center gap-2 font-bold text-emerald-200 hover:text-white">
                       <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">IN</span>
                       <span>${up.name}</span>
-                      ${logoBadgeHTML(up.name, 'w-5 h-5')}
+                      ${logoBadgeHTML(up.name, 'w-7 h-7')}
                     </button>
                   </div>
                 `;
@@ -633,7 +633,7 @@
                 return `
                   <button data-team="${team.name}" class="team-trigger w-full text-left flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border transition ${boxCls}">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      ${logoBadgeHTML(team.name, 'w-7 h-7')}
+                      ${logoBadgeHTML(team.name, 'w-10 h-10')}
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                           <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${badgeCls}">${tag}</span>
@@ -744,7 +744,7 @@
 
     function renderDrawerHeader(team) {
       document.getElementById('drawerHeader').innerHTML = `
-        ${logoBadgeHTML(team.name, 'w-11 h-11')}
+        ${logoBadgeHTML(team.name, 'w-14 h-14')}
         <div>
           <div class="flex items-center gap-2">
             ${team.rank ? `<span class="text-xs font-extrabold text-amber-300">#${team.rank}</span>` : ''}
@@ -770,7 +770,7 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="font-extrabold text-amber-300 w-9 tabular-nums">${g.week}</span>
             <span class="text-slate-400 w-4 text-center">${g.venue}</span>
-            ${logoBadgeHTML(g.opponent, 'w-6 h-6')}
+            ${logoBadgeHTML(g.opponent, 'w-9 h-9')}
             <span class="font-bold text-white truncate">${g.opponent}</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -960,7 +960,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs">
           <div class="flex items-center gap-2.5 min-w-0">
             <input type="checkbox" data-ocr-idx="${i}" ${r.checked ? 'checked' : ''} class="ocr-check rounded accent-amber-500 shrink-0" />
-            ${logoBadgeHTML(r.teamName, 'w-6 h-6')}
+            ${logoBadgeHTML(r.teamName, 'w-9 h-9')}
             <div class="min-w-0 flex-1">
               <select data-ocr-team="${i}" class="ocr-team bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-xs font-bold text-white max-w-full">
                 ${state.teams.map(t => `<option value="${t.name}" ${t.name === r.teamName ? 'selected' : ''}>${t.name}</option>`).join('')}
