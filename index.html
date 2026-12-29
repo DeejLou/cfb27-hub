@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -34,7 +35,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="openScannerBtn" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+        <button id="openScannerBtn" class="hidden px-3 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
           Scan Screenshot
         </button>
         <button id="exportBtn" class="px-3 py-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">
@@ -76,7 +77,7 @@
     </section>
 
     <!-- Status Toast -->
-    <div id="toast" class="hidden mt-3 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-700/60"></div>
+    <div id="toast" class="hidden fixed bottom-4 left-4 right-4 z-[60] px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-700/60"></div>
 
     <!-- Main View -->
     <main id="viewContainer" class="mt-5"></main>
@@ -90,6 +91,15 @@
         <button id="closeDrawerBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">
           Close
         </button>
+      </div>
+
+      <!-- CFP Rank -->
+      <div class="mt-5 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-3">CFP Rank</h3>
+        <div class="grid grid-cols-3 gap-2 text-xs text-slate-400">
+          <label>Rank (1-25, or blank)<input id="editRank" type="number" min="1" max="25" placeholder="None" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-100 font-normal" /></label>
+        </div>
+        <button id="saveRecordBtn" class="mt-2 px-4 py-2 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">Save Rank</button>
       </div>
 
       <!-- Quick Entry -->
@@ -404,7 +414,19 @@
       }
     }
 
+    // Gives every team a fixed spot, matching the order it had before records were hidden
+    function freezeOrder() {
+      new Set(state.teams.map(t => t.conf)).forEach(conf => {
+        state.teams
+          .filter(t => t.conf === conf)
+          .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || (a.rank || 999) - (b.rank || 999) || parseRecordPct(b.confRec) - parseRecordPct(a.confRec) || parseRecordPct(b.ovrRec) - parseRecordPct(a.ovrRec))
+          .forEach((t, i) => { t.order = i; });
+      });
+      saveState();
+    }
+
     let state = loadState();
+    freezeOrder();
     let activeTab = 'standings';
     let activeDrawerTeam = null;
     let ocrFiles = [];
@@ -421,7 +443,7 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.className = `mt-3 px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+      el.className = `fixed bottom-4 left-4 right-4 z-[60] px-4 py-2.5 rounded-xl text-xs font-semibold border ${
         isError
           ? 'bg-rose-950/80 text-rose-200 border-rose-700/60'
           : 'bg-emerald-950/80 text-emerald-200 border-emerald-700/60'
@@ -471,11 +493,12 @@
       });
     }
 
-    function renderTeamRow(t, idx, showConf = false) {
+    function renderTeamRow(t, idx, showConf = false, draggable = false) {
       const schedCount = (state.schedulesByTeam[t.name] || []).length;
       return `
         <button data-team="${t.name}" class="team-trigger w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800/90 transition">
           <div class="flex items-center gap-3 min-w-0">
+            ${draggable ? '<span class="drag-handle cursor-grab select-none touch-none px-1 text-slate-500" title="Drag to move">≡</span>' : ''}
             <span class="w-5 text-xs font-bold text-slate-500 tabular-nums">${idx + 1}</span>
             ${logoBadgeHTML(t.name, 'w-7 h-7')}
             <div class="min-w-0">
@@ -488,10 +511,6 @@
           </div>
           <div class="flex items-center gap-3 shrink-0 tabular-nums">
             ${schedCount ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">${schedCount}G</span>` : ''}
-            <div class="text-right">
-              <div class="text-xs font-extrabold text-slate-100">${t.ovrRec}</div>
-              <div class="text-[11px] text-slate-400">CONF ${t.confRec}</div>
-            </div>
           </div>
         </button>
       `;
@@ -504,6 +523,8 @@
 
       if (activeTab === 'standings') {
         const confs = [...new Set(teams.map(t => t.conf))];
+        // Dragging is off during a search, when some teams are hidden
+        const canDrag = Boolean(window.Sortable) && !document.getElementById('searchInput').value.trim();
         if (!confs.length) {
           container.innerHTML = `<div class="p-8 text-center text-slate-400 bg-slate-900/50 rounded-2xl border border-slate-800">No teams match your filter.</div>`;
         } else {
@@ -511,20 +532,38 @@
             confs.map(conf => {
               const list = teams
                 .filter(t => t.conf === conf)
-                .sort((a, b) => (a.rank || 999) - (b.rank || 999) || parseRecordPct(b.confRec) - parseRecordPct(a.confRec) || parseRecordPct(b.ovrRec) - parseRecordPct(a.ovrRec));
+                .sort((a, b) => a.order - b.order);
               return `
                 <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-4">
                   <div class="flex items-center justify-between mb-3">
                     <h2 class="text-sm font-black uppercase tracking-wider text-white">${conf}</h2>
                     <span class="text-xs text-slate-400 tabular-nums">${list.length} teams</span>
                   </div>
-                  <div class="space-y-1.5">
-                    ${list.map((t, i) => renderTeamRow(t, i, false)).join('')}
+                  <div class="conf-list space-y-1.5" data-conf="${conf}">
+                    ${list.map((t, i) => renderTeamRow(t, i, false, canDrag)).join('')}
                   </div>
                 </div>
               `;
             }).join('')
           }</div>`;
+        }
+
+        container.querySelectorAll('.drag-handle').forEach(h => h.addEventListener('click', e => e.stopPropagation()));
+        if (canDrag) {
+          container.querySelectorAll('.conf-list').forEach(list => {
+            Sortable.create(list, {
+              handle: '.drag-handle',
+              forceFallback: true,
+              animation: 150,
+              onEnd: () => {
+                [...list.children].forEach((row, i) => {
+                  state.teams.find(t => t.name === row.dataset.team).order = i;
+                });
+                saveState();
+                renderView();
+              }
+            });
+          });
         }
       } else if (activeTab === 'cfp') {
         const ranked = teams
@@ -556,10 +595,10 @@
             ${PR_PAIRS.map(([topConf, botConf]) => {
               const topList = state.teams
                 .filter(t => t.conf === topConf)
-                .sort((a, b) => parseRecordPct(a.confRec) - parseRecordPct(b.confRec) || parseRecordPct(a.ovrRec) - parseRecordPct(b.ovrRec));
+                .sort((a, b) => b.order - a.order);
               const botList = state.teams
                 .filter(t => t.conf === botConf)
-                .sort((a, b) => parseRecordPct(b.confRec) - parseRecordPct(a.confRec) || parseRecordPct(b.ovrRec) - parseRecordPct(a.ovrRec));
+                .sort((a, b) => a.order - b.order);
               const relCandidates = topList.slice(0, 2);
               const proCandidates = botList.slice(0, 2);
               const swapPreview = [0, 1].map(i => {
@@ -600,7 +639,6 @@
                           <span class="text-[10px] font-black px-1.5 py-0.5 rounded border ${badgeCls}">${tag}</span>
                           <span class="font-bold text-sm text-white truncate">${team.name}</span>
                         </div>
-                        <div class="text-[11px] text-slate-300 tabular-nums mt-0.5">CONF ${team.confRec} · OVR ${team.ovrRec}</div>
                       </div>
                     </div>
                     ${team.rank ? `<span class="text-xs font-black text-amber-300 tabular-nums shrink-0">#${team.rank}</span>` : ''}
@@ -687,6 +725,24 @@
       const team = state.teams.find(t => t.name === teamName);
       if (!team) return;
 
+      renderDrawerHeader(team);
+      document.getElementById('editRank').value = team.rank || '';
+
+      document.getElementById('gameOpponent').value = '';
+      document.getElementById('gameResult').value = '';
+      document.getElementById('pasteLineInput').value = '';
+      renderDrawerSchedule();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+    }
+
+    function refreshRecord() {
+      const team = state.teams.find(t => t.name === activeDrawerTeam);
+      if (!team) return;
+      renderDrawerHeader(team);
+      document.getElementById('editRank').value = team.rank || '';
+    }
+
+    function renderDrawerHeader(team) {
       document.getElementById('drawerHeader').innerHTML = `
         ${logoBadgeHTML(team.name, 'w-11 h-11')}
         <div>
@@ -696,16 +752,9 @@
           </div>
           <div class="flex items-center gap-2 mt-0.5">
             ${confPill(team.conf)}
-            <span class="text-xs text-slate-300 tabular-nums">OVR ${team.ovrRec} · CONF ${team.confRec}</span>
           </div>
         </div>
       `;
-
-      document.getElementById('gameOpponent').value = '';
-      document.getElementById('gameResult').value = '';
-      document.getElementById('pasteLineInput').value = '';
-      renderDrawerSchedule();
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
     }
 
     function renderDrawerSchedule() {
@@ -734,11 +783,26 @@
       listEl.querySelectorAll('.del-game-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const i = Number(btn.dataset.idx);
+          const game = state.schedulesByTeam[activeDrawerTeam][i];
+          dropMirror(activeDrawerTeam, game);
           state.schedulesByTeam[activeDrawerTeam].splice(i, 1);
           saveState();
+          refreshRecord();
           renderDrawerSchedule();
           renderView();
         });
+      });
+    }
+
+    const isScore = r => /^[WL]\s+\d+\s*-\s*\d+$/i.test((r || '').trim());
+
+    // Removes the other team's copy of a game that is being replaced or deleted
+    function dropMirror(teamName, game) {
+      const opp = state.teams.find(t => t.name.toLowerCase() === game.opponent.toLowerCase());
+      if (!opp || !state.schedulesByTeam[opp.name]) return;
+      state.schedulesByTeam[opp.name] = state.schedulesByTeam[opp.name].filter(g => {
+        const match = g.week === game.week && g.opponent.toLowerCase() === teamName.toLowerCase();
+        return !match;
       });
     }
 
@@ -746,6 +810,9 @@
       if (!state.schedulesByTeam[teamName]) state.schedulesByTeam[teamName] = [];
       const arr = state.schedulesByTeam[teamName];
       const existingIdx = arr.findIndex(g => g.week === entry.week);
+      if (existingIdx >= 0 && arr[existingIdx].opponent.toLowerCase() !== entry.opponent.toLowerCase()) {
+        dropMirror(teamName, arr[existingIdx]);
+      }
       if (existingIdx >= 0) arr[existingIdx] = entry;
       else arr.push(entry);
 
@@ -761,6 +828,9 @@
             result: flipResult(entry.result)
           };
           const oppIdx = oppArr.findIndex(g => g.week === oppEntry.week);
+          if (oppIdx >= 0 && oppArr[oppIdx].opponent.toLowerCase() !== teamName.toLowerCase()) {
+            dropMirror(oppTeam.name, oppArr[oppIdx]);
+          }
           if (oppIdx >= 0) oppArr[oppIdx] = oppEntry;
           else oppArr.push(oppEntry);
         }
@@ -1040,6 +1110,23 @@
         if (e.target.id === 'drawerBackdrop') e.currentTarget.classList.add('hidden');
       });
 
+      document.getElementById('saveRecordBtn').addEventListener('click', () => {
+        const team = state.teams.find(t => t.name === activeDrawerTeam);
+        if (!team) return;
+        const rankEl = document.getElementById('editRank');
+        const rank = rankEl.value === '' ? null : Number(rankEl.value);
+        if (rankEl.validity.badInput || (rank !== null && !(Number.isInteger(rank) && rank >= 1 && rank <= 25))) {
+          return showToast('Rank must be 1-25, or blank.', true);
+        }
+        const bumped = rank && state.teams.find(t => t !== team && t.rank === rank);
+        if (bumped) bumped.rank = null;
+        team.rank = rank;
+        saveState();
+        renderDrawerHeader(team);
+        renderView();
+        showToast(`Saved ${team.name}.${bumped ? ` ${bumped.name} is now unranked.` : ''}`);
+      });
+
       document.getElementById('saveGameBtn').addEventListener('click', () => {
         if (!activeDrawerTeam) return;
         const week = document.getElementById('gameWeek').value;
@@ -1049,7 +1136,10 @@
         const mirror = document.getElementById('mirrorToggle').checked;
         if (!opponent) return showToast('Enter an opponent name first.', true);
 
+        if (result && !isScore(result)) return showToast('Write the result like W 35-14, or leave it blank.', true);
+
         upsertGame(activeDrawerTeam, { week, venue, opponent, result }, mirror);
+        refreshRecord();
         saveState();
         renderDrawerSchedule();
         renderView();
@@ -1069,6 +1159,7 @@
         };
         const mirror = document.getElementById('mirrorToggle').checked;
         upsertGame(activeDrawerTeam, entry, mirror);
+        refreshRecord();
         saveState();
         renderDrawerSchedule();
         renderView();
@@ -1097,7 +1188,7 @@
             teams: data.teams.filter(t => t.name !== 'Delaware State'),
             schedulesByTeam: data.schedulesByTeam || {}
           };
-          saveState();
+          freezeOrder();
           renderView();
           showToast('Imported JSON backup.');
         } catch {
@@ -1106,9 +1197,18 @@
         e.target.value = '';
       });
 
-      document.getElementById('resetBtn').addEventListener('click', () => {
+      let resetTimer = null;
+      document.getElementById('resetBtn').addEventListener('click', e => {
+        const btn = e.currentTarget;
+        const disarm = () => { clearTimeout(resetTimer); resetTimer = null; btn.textContent = 'Reset Seed'; };
+        if (!resetTimer) {
+          btn.textContent = 'Click again to erase';
+          resetTimer = setTimeout(disarm, 4000);
+          return;
+        }
+        disarm();
         state = buildSeedState();
-        saveState();
+        freezeOrder();
         renderView();
         showToast('Reset to screenshot seed (137 FBS teams).');
       });
